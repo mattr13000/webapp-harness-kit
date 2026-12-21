@@ -1,0 +1,9 @@
+{
+  "name": "Mattr Web Harness",
+  "prefix": "MWH",
+  "stack": ["Node.js"],
+  "checks": {
+    "test": ["npm", "test"]
+  },
+  "default_checks": ["test"]
+}

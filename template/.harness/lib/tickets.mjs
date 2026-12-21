@@ -152,7 +152,8 @@ function loadTicket(directory, id, prefix) {
   return { state, markdown, text, plan: readPlan(text, prefix) };
 }
 
-function loadAll(config) {
+// Every ticket in ID order, each with its state, plan file path, plan text and parsed plan.
+export function loadAll(config) {
   const prefix = ticketPrefix(config);
   const directory = ticketsDirectory();
   const pattern = new RegExp(`^(${prefix}-([1-9][0-9]*))\\.json$`);

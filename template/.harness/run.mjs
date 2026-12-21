@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 
+import { openFile, writeBoard } from './lib/board.mjs';
 import { CHECKPOINT, checkpointDrift, readCheckpoint, saveCheckpoint } from './lib/checkpoint.mjs';
 import { runChecks } from './lib/checks.mjs';
 import { logEvent } from './lib/events.mjs';
@@ -23,6 +24,7 @@ Work and handoff:
 
 Tickets (shared by every worktree of the repository):
   tickets [--all] [--parallel]    List open tickets, or startable ones and overlapping files
+  tickets board [--open]          Write a static HTML board to .harness/local/tickets.html
   tickets export FILE             Write every ticket to one Markdown file
   ticket new TITLE [--depends-on ID ...]
   ticket start ID [--take-over]   Hold a ticket in this worktree (take over only with user approval)
@@ -106,8 +108,16 @@ function ticketCommand(config, [action, ...rest]) {
 function ticketsCommand(config, rest) {
   const { values, positionals } = parse(rest, {
     all: { type: 'boolean', default: false }, parallel: { type: 'boolean', default: false },
+    open: { type: 'boolean', default: false },
   });
-  if (positionals[0] === 'export') {
+  if (positionals[0] === 'board') {
+    expectPositionals(positionals, 1, 'board with no other argument');
+    const { file, count } = writeBoard(config);
+    console.log(`Board with ${count} tickets written to ${file}`);
+    if (values.open) {
+      openFile(file);
+    }
+  } else if (positionals[0] === 'export') {
     expectPositionals(positionals, 2, 'export and one file path');
     const count = exportTickets(config, positionals[1]);
     console.log(`Exported ${count} tickets to ${positionals[1]}.`);

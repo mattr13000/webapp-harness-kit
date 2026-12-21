@@ -95,6 +95,7 @@ node .harness/run.mjs ticket new "Search by name" --depends-on APP-3
 node .harness/run.mjs ticket start APP-12
 node .harness/run.mjs ticket status APP-12 verified --evidence "npm test: 42 passed"
 node .harness/run.mjs tickets --parallel
+node .harness/run.mjs tickets board --open
 node .harness/run.mjs tickets export ../tickets-backup.md
 ~~~
 
@@ -104,7 +105,9 @@ One worktree holds a ticket at a time. Starting it elsewhere is refused unless `
 
 Every ticket change, check, checkpoint, commit check and refused commit is appended to `.git/harness/events.jsonl` with its time, worktree and branch. No model is called. These events are the base for later local metrics.
 
-The ticket system deliberately stays small. It has no search, user interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
+`tickets board` writes a static page to `.harness/local/tickets.html`: one column per status, and the full ticket with its status notes in a dialog when a card is clicked. The page embeds its data and needs no server or network. Run the command again to refresh it. `--open` opens it in the default browser.
+
+The ticket system deliberately stays small. It has no search, editing interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 
 ## Enable Git hooks
 
@@ -123,6 +126,8 @@ The command refuses to replace another `core.hooksPath`, such as Husky, or exist
 ## Test the kit
 
 Run `npm test` (or `node --test "tests/*.test.mjs"`) from the kit root. Edit each [skill](skills/) once. The installer copies it into both client trees.
+
+The kit tracks its own work with its local tickets. The installer refuses to install into the kit, so [harness.mjs](harness.mjs) runs the template commands on the kit repository with its own [settings](.harness/project.json): `node harness.mjs tickets`, `node harness.mjs tickets board --open`, `node harness.mjs check`. It sets `HARNESS_ROOT`, which the commands read once and remove so checks never inherit it.
 
 For the optional [DLP Deck pilot](examples/dlp-deck.md), use a trusted checkout and its existing environment. In PowerShell:
 
