@@ -57,7 +57,8 @@ Checks and Git:
 
 Project:
   devices TARGET                  Record ${DEVICE_TARGETS.join(', ')}
-  explore NAME [--existing]       Create or locate a Git-ignored prototype folder`;
+  explore NAME [--existing]       Create or locate a Git-ignored prototype folder
+  explore NAME --variants N       Create one with a page comparing N variants (2 to 20, 10 by default in web-explore)`;
 
 function parse(args, options = {}) {
   return parseArgs({ args, options, allowPositionals: true, strict: true });
@@ -235,9 +236,12 @@ function main(argv) {
     expectPositionals(positionals, 1, 'one device target');
     saveDevices(positionals[0]);
   } else if (action === 'explore') {
-    const { values, positionals } = parse(rest, { existing: { type: 'boolean', default: false } });
+    const { values, positionals } = parse(rest, {
+      existing: { type: 'boolean', default: false }, variants: { type: 'string' },
+    });
     expectPositionals(positionals, 1, 'one prototype name');
-    console.log(prototypeFolder(positionals[0], values.existing));
+    const folder = prototypeFolder(positionals[0], values.existing, values.variants);
+    console.log(values.variants ? `${folder}/index.html` : folder);
   } else {
     throw new Error(`Unknown command: ${action}\n\n${USAGE}`);
   }

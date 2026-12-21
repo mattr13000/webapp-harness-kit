@@ -33,7 +33,7 @@ The kit tracks its own work with its local tickets. These tables keep the origin
 | MWH-9 | Supervised orchestration | 7 | Show the proposed roles, models and file boundaries. After approval, isolate parallel work, review and integrate only as authorized. |
 | MWH-10 | Guardrails and targeted tests | 2, 3 | Verify scoped changes through shared commands. Preserve useful failures, detect missing checks and avoid unsolicited interactive browsing. |
 | MWH-11 | Git and release | 7, 10 | Rehearse a regular merge and version proposal in a fixture. Protect main. Keep commit, integration, push, release and deployment permissions separate. |
-| MWH-12 | Visual variants and live catalog | 2, 14 | Critique a supplied mockup, compare ten variants, then implement an approved result separately. Show real component states in the app’s development environment. |
+| MWH-12 | Visual variants | 2, 14 | Critique a supplied mockup, compare ten variants, then implement an approved result separately. |
 | MWH-13 | Cross-client trial | 6–12 | Complete the pilot below and a small end-to-end feature on an approved test project with the server off. Review gaps before wider use. |
 
 **Next step.** Use the kit on a real project with both clients and collect events (MWH-19), and compare it with a client alone (MWH-26). MWH-7 v0, the static ticket board and the optional Git hooks exist. A GitHub Issues sync for moving between machines comes after the ticket format settles. The existing skill names describe procedures. They do not prove the automation in these tickets is complete.

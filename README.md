@@ -56,6 +56,15 @@ Open the installed project root. Ask in your own words. For example, “Give me 
 
 Ask for a disposable prototype inside an existing app. The assistant uses `node .harness/run.mjs explore queue-layout` to create `.harness/local/prototypes/queue-layout/`. The command only prepares the folder. The assistant writes the experiment there using sample data. To continue, use the same name with `--existing`. Existing folders are never overwritten by the command.
 
+To compare visual directions, ask for variants. The assistant first critiques any mockup you supplied, then runs `node .harness/run.mjs explore queue-layout --variants 10`, which writes a comparison page in that folder, and fills in ten clearly different variants. Open the page, switch between grid and one-by-one views or mobile, tablet and desktop widths, mark favorites, add a comment, then copy your choice and paste it in the chat:
+
+```text
+VARIANTS queue-layout
+favorites = 3, 7 | denser list, bigger buttons
+```
+
+An approved variant is reimplemented through normal planning, never copied into production.
+
 Local experiments are Git-ignored. Skip tickets, checkpoints, production lint and test suites. Keep dependencies and external actions subject to approval. Promotion requires a separate production change. Folder isolation is a workflow rule, not an operating system sandbox.
 
 ## Inspect the context for a task
