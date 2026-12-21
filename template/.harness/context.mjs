@@ -13,6 +13,7 @@ const SKILL_GUIDES = {
   'web-feature': [],
   'web-design-system': ['frontend'],
   'web-implement': ['development', 'verification'],
+  'web-orchestrate': ['delivery'],
   'web-qa': ['verification'],
   'web-review': ['development', 'verification'],
   'web-resume': [],

@@ -20,6 +20,7 @@ Use the smallest relevant route. Run `node .harness/context.mjs SKILL [PATH ...]
 | Plan a feature | web-feature |
 | Design production components or review a mockup | web-design-system |
 | Fix or implement | web-implement |
+| Run tickets in parallel with workers | web-orchestrate |
 | Check a user journey | web-qa |
 | Review changes | web-review |
 | Resume or switch leads | web-resume |
@@ -33,7 +34,7 @@ Read `.harness/project.json` for stack, checks and any configured guide. Use `.h
 
 - Preserve unrelated edits. Use one writer per checkout. A local exception stays local. Do not turn it into a project rule without consent.
 - Ask before adding any runtime or development dependency. Explain purpose, alternatives, maintenance, size, license and security. An explicit approval in the plan counts.
-- Before delegation, propose roles, models, file ownership, dependencies and checks. Wait for approval. Isolate parallel workers in separate worktrees. Give each a scoped brief and review the combined result. Before proposing parallel work, run `node .harness/run.mjs tickets --parallel`.
+- Before delegation, propose roles, models, file ownership, dependencies and checks. Wait for approval. Isolate parallel workers in separate worktrees. Give each a scoped brief and review the combined result. For parallel tickets, follow web-orchestrate.
 - Never commit directly on `main`, except the initial commit of an approved new repository. Only delegated workers may commit their scoped work without a separate request, on their own temporary branches. Get approval for all other commits, integration, tagging, push, publication, deployment and external ticket edits. Enable the harness Git hooks only with user approval, and never skip them with `--no-verify` unless the user asks. Before Git work read `.harness/conventions/delivery.md`.
 - Never weaken checks to pass. Use isolated fixtures and redact evidence. Match verification to impact. Only explore a browser interactively when the user asks.
 

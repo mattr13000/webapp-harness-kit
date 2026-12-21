@@ -10,5 +10,6 @@
   },
   "default_checks":["unit"],
   "guide":".harness/pilot.md",
-  "files":{".harness/pilot.md":"examples/dlp-deck.md"}
+  "files":{".harness/pilot.md":"examples/dlp-deck.md"},
+  "orchestration": {}
 }

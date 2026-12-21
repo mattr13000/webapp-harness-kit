@@ -27,5 +27,6 @@
     ".oxlintrc.json": "profiles/npm/oxlintrc.json",
     "prettier.config.mjs": "profiles/npm/prettier.config.mjs"
   },
-  "next_steps": ["With the user's approval, add the lint tools as dev dependencies: npm install --save-dev oxlint prettier"]
+  "next_steps": ["With the user's approval, add the lint tools as dev dependencies: npm install --save-dev oxlint prettier"],
+  "orchestration": {}
 }
