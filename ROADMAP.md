@@ -75,7 +75,7 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 | Evidence | Result |
 | --- | --- |
-| `npm test` | 23 tests passed on Windows with Node.js 24.22. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks and npm through its Windows command shim. |
+| `npm test` | 28 tests passed on Windows with Node.js 24.22 and Git 2.53. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks npm through its Windows command shim, and Git hooks on real commits (first commit on main, protected branches, `commit -a`, Husky and existing hooks left untouched). |
 | [DLP Deck pilot](pilot.mjs) | 39 Python tests passed on a temporary copy with the checkout's `.venv` interpreter. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
 | [Start and Adopt](onboard.mjs) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
 | [Local installer](install.mjs) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
@@ -88,6 +88,6 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 ### Maintainer notes
 
-- The [shared agreement](template/.harness/WORKFLOW.md) and [conventions](template/.harness/conventions/) guide the assistant. The installer does not install hooks or enforce branch protection. Preserve user changes and review the staged diff.
+- The [shared agreement](template/.harness/WORKFLOW.md) and [conventions](template/.harness/conventions/) guide the assistant. The installer copies optional Git hooks but never enables them. `hooks --enable` refuses to replace other hooks. Hooks cover commit messages and direct commits on `main` only. Preserve user changes and review the staged diff.
 - The [delivery guide](template/.harness/conventions/delivery.md) describes the current ticket and devlog format. Keep any existing ticket IDs, titles, status, source, notes, dates and commit references when moving records. No Notion connection is needed.
 - Add a skill for a recurring problem. Specify its trigger, inputs and expected result. Keep deterministic checks in shared scripts, test the installed copies and verify behavior in both clients.

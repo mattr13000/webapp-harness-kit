@@ -6,7 +6,7 @@ Claude and Codex can each lead work on the same web app. Both use the [shared ag
 
 The local kit requires Node.js 22 or later. Git is used for project status, staged devlog checks and the pilot. No server, Notion account or npm package is required. The scripts use only Node.js built-in modules.
 
-Node.js scripts handle installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. No hooks enforce those rules automatically. Test first in one checkout with one writer. See the [local review](ROADMAP.md#local-review) before relying on test results or Git checks.
+Node.js scripts handle installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. Optional Git hooks check commit messages and protect `main` once enabled. Nothing else is enforced automatically. Test first in one checkout with one writer. See the [local review](ROADMAP.md#local-review) before relying on test results or Git checks.
 
 ## Before installation
 
@@ -33,7 +33,7 @@ node install.mjs ../my-app --verify
 
 Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the backlog, are reported as differences. Verification is read-only.
 
-The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer does not create hooks, remotes or global configuration.
+The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer copies hook files but never enables them. It does not create remotes or global configuration.
 
 ## Work with either assistant
 
@@ -85,6 +85,20 @@ node .harness/run.mjs check
 ~~~
 
 Each checkpoint replaces the last one in that checkout. It records the save time, branch and commit. Resume warns when the branch or commit has changed since. Checkpoints and local QA evidence are Git-ignored. The current Markdown backlog at `production/backlog.md` can be committed and does not sync across worktrees. Keep sensitive data out of it. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
+
+## Enable Git hooks
+
+Hooks are optional and need user approval. From the project root, with Git initialized:
+
+~~~sh
+node .harness/run.mjs hooks --enable
+node .harness/run.mjs hooks
+node .harness/run.mjs hooks --disable
+~~~
+
+Enabling sets `core.hooksPath` to `.harness/git-hooks` for this repository only. The `commit-msg` hook runs `commit-check`. The `pre-commit` hook refuses direct commits on `main`, except the first commit of a new repository. Set `protected_branches` in `.harness/project.json` to protect other names, for example `["master"]`. Merges are not blocked. Approval rules still apply.
+
+The command refuses to replace another `core.hooksPath`, such as Husky, or existing hooks in `.git/hooks`. In that case, call `node .harness/run.mjs commit-check "$1"` and `node .harness/run.mjs branch-check` from those hooks. `git commit --no-verify` skips the hooks. Use it only when the user asks.
 
 ## Test the kit
 

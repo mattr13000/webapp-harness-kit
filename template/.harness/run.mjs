@@ -17,7 +17,11 @@ Commands:
   check [NAME ...]                Run configured checks (default_checks without names)
   commit-check MESSAGE_FILE       Check a feat or fix message against the staged devlog
   devices TARGET                  Record ${DEVICE_TARGETS.join(', ')}
-  explore NAME [--existing]       Create or locate a Git-ignored prototype folder`;
+  explore NAME [--existing]       Create or locate a Git-ignored prototype folder
+  hooks [--enable | --disable]    Show, enable or disable the harness Git hooks
+  branch-check                    Refuse a commit on a protected branch (used by the pre-commit hook)`;
+const HOOKS_PATH = '.harness/git-hooks';
+const HOOK_NAMES = ['commit-msg', 'pre-commit'];
 
 function loadConfig() {
   const file = path.join(ROOT, '.harness/project.json');
@@ -261,6 +265,85 @@ function check(config, names) {
   }
 }
 
+// The first commit of a new repository may land on main. Later commits go through dev or a feature branch.
+function branchCheck(config) {
+  const protectedBranches = config.protected_branches ?? ['main'];
+  if (!Array.isArray(protectedBranches) || !protectedBranches.every((name) => typeof name === 'string')) {
+    throw new Error('protected_branches in .harness/project.json must be a list of branch names.');
+  }
+  const branch = gitValue(['symbolic-ref', '--short', 'HEAD']);
+  const hasCommits = gitValue(['rev-parse', '--verify', '--quiet', 'HEAD']) !== null;
+  if (branch && hasCommits && protectedBranches.includes(branch)) {
+    throw new Error(`Direct commits on ${branch} are not allowed. Commit on dev or a feature branch, then merge as authorized.`);
+  }
+}
+
+// Hook files that Git would stop running once core.hooksPath points elsewhere.
+function existingDefaultHooks() {
+  const folder = path.resolve(ROOT, gitValue(['rev-parse', '--git-path', 'hooks']) ?? '.git/hooks');
+  if (!fs.existsSync(folder)) {
+    return [];
+  }
+  return fs.readdirSync(folder).filter((name) => !name.endsWith('.sample') &&
+    fs.statSync(path.join(folder, name)).isFile());
+}
+
+function hooks({ enable, disable }) {
+  if (enable && disable) {
+    throw new Error('Choose either --enable or --disable.');
+  }
+  const top = gitValue(['rev-parse', '--show-toplevel']);
+  if (!top) {
+    throw new Error('Not a Git repository. Initialize Git first, with user approval.');
+  }
+  if (fs.realpathSync(top) !== ROOT) {
+    throw new Error('Harness hooks need the project root to be the Git root.');
+  }
+  const current = gitValue(['config', '--get', 'core.hooksPath']);
+  const local = gitValue(['config', '--local', '--get', 'core.hooksPath']);
+  if (disable) {
+    if (local !== HOOKS_PATH) {
+      console.log('Harness hooks are not enabled. Nothing changed.');
+      return;
+    }
+    git(['config', '--local', '--unset', 'core.hooksPath']);
+    console.log('Harness hooks disabled.');
+    return;
+  }
+  if (!enable) {
+    console.log(current === HOOKS_PATH
+      ? `Harness hooks enabled: ${HOOK_NAMES.join(', ')} from ${HOOKS_PATH}.`
+      : `Harness hooks disabled. core.hooksPath: ${current ?? 'default'}.`);
+    return;
+  }
+  if (current === HOOKS_PATH) {
+    console.log('Harness hooks already enabled.');
+    return;
+  }
+  if (current) {
+    throw new Error(`core.hooksPath is already ${current}. Nothing changed. ` +
+      'Call "node .harness/run.mjs commit-check $1" from its commit-msg hook ' +
+      'and "node .harness/run.mjs branch-check" from its pre-commit hook instead.');
+  }
+  const existing = existingDefaultHooks();
+  if (existing.length) {
+    throw new Error(`Existing hooks would stop running: ${existing.join(', ')}. Nothing changed. ` +
+      'Move them under .harness/git-hooks or call the harness commands from them.');
+  }
+  for (const name of HOOK_NAMES) {
+    const file = path.join(ROOT, HOOKS_PATH, name);
+    if (isRedirected(file) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      throw new Error(`Missing hook file: ${HOOKS_PATH}/${name}. Restore it with the installer.`);
+    }
+    fs.chmodSync(file, 0o755);
+  }
+  git(['config', '--local', 'core.hooksPath', HOOKS_PATH]);
+  console.log(`Harness hooks enabled: ${HOOK_NAMES.join(', ')}.`);
+  if (process.platform !== 'win32') {
+    console.log(`Other clones need the executable bit. Commit it with: git update-index --chmod=+x ${HOOKS_PATH}/*`);
+  }
+}
+
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -332,6 +415,15 @@ function main(argv) {
     const { values, positionals } = parse(rest, { existing: { type: 'boolean', default: false } });
     expectPositionals(positionals, 1, 'one prototype name');
     console.log(prototypeFolder(positionals[0], values.existing));
+  } else if (action === 'hooks') {
+    const { values, positionals } = parse(rest, {
+      enable: { type: 'boolean', default: false }, disable: { type: 'boolean', default: false },
+    });
+    expectPositionals(positionals, 0, 'only --enable or --disable');
+    hooks(values);
+  } else if (action === 'branch-check') {
+    expectPositionals(parse(rest).positionals, 0, 'no arguments');
+    branchCheck(loadConfig());
   } else {
     throw new Error(`Unknown command: ${action}\n\n${USAGE}`);
   }
