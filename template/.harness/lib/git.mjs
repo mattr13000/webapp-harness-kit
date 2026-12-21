@@ -80,3 +80,48 @@ export function isLiveWorktree(folder) {
 export function currentPlace() {
   return { worktree: toPosix(ROOT), branch: gitPosition().Branch };
 }
+
+// Folders the harness installs. Their files are never part of a project change to lint.
+const KIT_FOLDERS = ['.harness/', '.agents/', '.claude/'];
+
+function nulSeparated(args) {
+  const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+  if (result.error || result.status !== 0) {
+    return null;
+  }
+  return result.stdout.split('\0').filter(Boolean);
+}
+
+// Files changed in this checkout, relative to the project root: committed since the branch left dev,
+// staged, unstaged and untracked. On dev or without a dev branch, only uncommitted changes count.
+export function changedFiles() {
+  return cached('changed', () => {
+    if (!isInsideGit()) {
+      throw new Error('The {changed} placeholder needs a Git repository.');
+    }
+    const onDev = gitPosition().Branch === 'dev';
+    const devExists = gitValue(['rev-parse', '--verify', '--quiet', 'dev']) !== null;
+    const base = !onDev && devExists ? gitValue(['merge-base', 'HEAD', 'dev']) : null;
+    const hasCommits = gitValue(['rev-parse', '--verify', '--quiet', 'HEAD']) !== null;
+    const tracked = hasCommits
+      ? nulSeparated(['diff', '--name-only', '--relative', '--diff-filter=d', '-z', base ?? 'HEAD'])
+      : nulSeparated(['ls-files', '--cached', '-z']);
+    const untracked = nulSeparated(['ls-files', '--others', '--exclude-standard', '-z']);
+    if (tracked === null || untracked === null) {
+      throw new Error('Cannot list changed files with Git.');
+    }
+    return [...new Set([...tracked, ...untracked])]
+      .filter((file) => !KIT_FOLDERS.some((folder) => file.startsWith(folder)))
+      .filter((file) => fs.existsSync(path.join(ROOT, file)))
+      .sort();
+  });
+}
+
+// Every file Git knows in this checkout, tracked or untracked and not ignored, relative to the project root.
+export function projectFiles() {
+  if (!isInsideGit()) {
+    return null;
+  }
+  return nulSeparated(['ls-files', '--cached', '--others', '--exclude-standard', '-z'])
+    ?.filter((file) => fs.existsSync(path.join(ROOT, file)));
+}

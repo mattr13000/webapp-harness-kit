@@ -84,7 +84,7 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 ### Reproduced limitations
 
 - **MWH-7.** Version 0 on 2026-12-21: tickets and the event log live in the Git common directory and are shared by every worktree. One worktree holds a ticket at a time. Resume flags removed worktrees. Checkpoints are per checkout. Not yet covered: a GitHub Issues sync between machines, checkpoint history and comparison of uncommitted changes. Untested with a live Claude and Codex handoff.
-- **MWH-10.** A configured Python unittest discovery command on an empty test directory printed `Ran 0 tests` and exited successfully. The runner propagates the command exit code. Check the actual count before claiming coverage. An unconfigured generic profile fails explicitly.
+- **MWH-10.** Fixed on 2026-12-21: a check whose output reports zero tests now fails (unittest, node --test, pytest, vitest, jest). Other runners that print a different message are not detected. An unconfigured generic profile fails explicitly.
 - **MWH-11.** Fixed on 2026-12-21: the staged devlog entry heading must start with the exact ticket ID. A regression test covers an APP-1 entry that mentions APP-2. The check still verifies structure only.
 
 ### Maintainer notes
