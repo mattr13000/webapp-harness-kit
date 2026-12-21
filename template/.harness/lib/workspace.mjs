@@ -4,6 +4,8 @@ import path from 'node:path';
 
 import { isRedirected, LOCAL, ROOT, toPosix } from './project.mjs';
 
+const MAX_VARIANTS = 20;
+
 export const DEVICE_TARGETS = ['desktop-only', 'desktop-first', 'mobile-first', 'multi-device'];
 
 export function saveDevices(target) {
@@ -24,7 +26,25 @@ export function saveDevices(target) {
   fs.writeFileSync(file, JSON.stringify({ target }, null, 2) + '\n', { flag: 'wx' });
 }
 
-export function prototypeFolder(name, existing) {
+// A comparison page with one empty template per variant, for the agent to fill in with directed variants.
+function variantsPage(name, count) {
+  const template = fs.readFileSync(new URL('./variants.html', import.meta.url), 'utf8');
+  const blocks = Array.from({ length: count }, (_, index) => [
+    `<template class="variant" data-title="Variant ${index + 1}" data-direction="Direction to fill in">`,
+    `<p>Variant ${index + 1}</p>`,
+    '</template>',
+  ].join('\n')).join('\n\n');
+  return template.replace('__NAME__', () => name).replace('__VARIANTS__', () => blocks);
+}
+
+export function prototypeFolder(name, existing, variants) {
+  const count = variants === undefined ? null : Number(variants);
+  if (count !== null && (!Number.isInteger(count) || count < 2 || count > MAX_VARIANTS)) {
+    throw new Error(`Choose between 2 and ${MAX_VARIANTS} variants.`);
+  }
+  if (count !== null && existing) {
+    throw new Error('Variants start a new prototype. Edit the existing page with --existing alone.');
+  }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || name.length > 64) {
     throw new Error('Use a lowercase slug up to 64 characters long.');
   }
@@ -53,6 +73,9 @@ export function prototypeFolder(name, existing) {
         throw new Error('Prototype already exists. Add --existing to continue it.');
       }
       throw error;
+    }
+    if (count !== null) {
+      fs.writeFileSync(path.join(folder, 'index.html'), variantsPage(name, count), { flag: 'wx' });
     }
   }
   return toPosix(path.relative(ROOT, folder));
