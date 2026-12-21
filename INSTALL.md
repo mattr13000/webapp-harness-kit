@@ -14,7 +14,7 @@ If the user already approved setup for this target, reuse that approval within s
 
 ## 2. Preview, apply and verify
 
-Use `generic` for an unconfigured project, `npm` for an npm project with test and build scripts (it also adds `.oxlintrc.json`, `prettier.config.mjs` and a `lint` check that needs `oxlint` and `prettier` as dev dependencies, after the user approves them), or `dlp-deck` only for the disposable pilot. Inspect the [profile](profiles/) before selecting it. The installer never runs project commands.
+Use `generic` for an unconfigured project or `npm` for an npm project with test and build scripts (it also adds `.oxlintrc.json`, `prettier.config.mjs` and a `lint` check that needs `oxlint` and `prettier` as dev dependencies, after the user approves them). Inspect the [profile](profiles/) before selecting it. The installer never runs project commands.
 
 ~~~sh
 node install.mjs "../my-app" --profile generic

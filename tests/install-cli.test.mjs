@@ -10,7 +10,7 @@ const INSTALLER = path.join(KIT, 'install.mjs');
 
 test('preview, apply, verify and repeat for every profile', (t) => {
   const workspace = temporaryDirectory(t);
-  for (const profile of ['generic', 'npm', 'dlp-deck']) {
+  for (const profile of ['generic', 'npm']) {
     const root = path.join(workspace, `test app ${profile}`);
     write(path.join(root, 'index.html'), 'original');
     const args = [path.basename(root), '--profile', profile];
@@ -27,7 +27,6 @@ test('preview, apply, verify and repeat for every profile', (t) => {
     const expected = JSON.parse(read(path.join(KIT, 'profiles', `${profile}.json`)));
     assert.deepEqual(config.checks, expected.checks);
     assert.deepEqual(config.default_checks, expected.default_checks);
-    assert.equal(fs.existsSync(path.join(root, '.harness/pilot.md')), profile === 'dlp-deck');
     for (const entry of ['AGENTS.md', 'CLAUDE.md']) {
       assert.ok(read(path.join(root, entry)).includes('.harness/WORKFLOW.md'));
     }

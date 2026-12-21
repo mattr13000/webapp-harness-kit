@@ -8,7 +8,7 @@ Build a standalone harness, use it on real work, then decide when to package it.
 
 ## Phase 1 — Standalone harness
 
-Run locally with Claude or Codex, without a server or Notion. Keep the existing installer for disposable trials. DLP Deck is a pilot only. Each row describes an outcome. Prepare technical briefs as work is selected.
+Run locally with Claude or Codex, without a server or Notion. Keep the existing installer for disposable trials. Each row describes an outcome. Prepare technical briefs as work is selected.
 
 The kit tracks its own work with its local tickets. These tables keep the original plan. For live status and the work items outside it (MWH-15 onward), run `node harness.mjs tickets --all` or `node harness.mjs tickets board --open` from the kit root.
 
@@ -34,17 +34,17 @@ The kit tracks its own work with its local tickets. These tables keep the origin
 | MWH-10 | Guardrails and targeted tests | 2, 3 | Verify scoped changes through shared commands. Preserve useful failures, detect missing checks and avoid unsolicited interactive browsing. |
 | MWH-11 | Git and release | 7, 10 | Rehearse a regular merge and version proposal in a fixture. Protect main. Keep commit, integration, push, release and deployment permissions separate. |
 | MWH-12 | Visual variants | 2, 14 | Critique a supplied mockup, compare ten variants, then implement an approved result separately. |
-| MWH-13 | Cross-client trial | 6–12 | Complete the pilot below and a small end-to-end feature on an approved test project with the server off. Review gaps before wider use. |
+| MWH-13 | Cross-client trial | 6–12 | Complete the scenario below and a small end-to-end feature on an approved test project with the server off. Review gaps before wider use. |
 
 **Next step.** Use the kit on a real project with both clients and collect events (MWH-19), and compare it with a client alone (MWH-26). MWH-7 v0, the static ticket board and the optional Git hooks exist. A GitHub Issues sync for moving between machines comes after the ticket format settles. The existing skill names describe procedures. They do not prove the automation in these tickets is complete.
 
 ### Acceptance scenario
 
 1. Use a disposable app copy with no harness. Compare its file paths and contents before and after Adopt. Reject any write, setup action or inferred ticket.
-2. In a separate approved setup phase, preview the DLP Deck profile in the copy. Apply twice. Expect zero additions on the second run. Repeat with conflicting instructions in a fixture and verify no partial installation.
-3. Give the first client a sample ticket to verify download recovery. Check that it records scope, exclusions and evidence before handoff. Run `node .harness/run.mjs check resume` for the focused check. The separate `node .harness/run.mjs resume` command reads session state. Report the browser journey as unverified unless separately requested.
+2. In a separate approved setup phase, preview a profile in the copy. Apply twice. Expect zero additions on the second run. Repeat with conflicting instructions in a fixture and verify no partial installation.
+3. Give the first client a sample ticket. Check that it records scope, exclusions and evidence before handoff. Run `node .harness/run.mjs check NAME` for a focused check. The separate `node .harness/run.mjs resume` command reads session state. Report the browser journey as unverified unless separately requested.
 4. Resume with the other client. Verify the ticket, latest evidence, working state and remaining decision. Repeat with roles reversed and a stale checkpoint. Record an unavailable client as untested.
-5. In a disposable Git fixture, verify local data stays out of Git and parallel work stays isolated. Never commit to the source projects. Keep private profiles, cookies and real downloads out of the pilot.
+5. In a disposable Git fixture, verify local data stays out of Git and parallel work stays isolated. Never commit to the source projects. Keep private profiles, cookies and real data out of the trial.
 6. On a separate test project, take a small feature from a short approved plan through implementation, relevant tests, review and handoff. Exercise an offline decision form, a prototype and a delegated task in separate scenarios when needed. Use synthetic data and follow the same approvals as real work.
 
 ### Use the kit before phase 2
@@ -77,7 +77,6 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 | Evidence | Result |
 | --- | --- |
 | `npm test` | 41 tests passed on Windows with Node.js 24.22 and Git 2.53. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks npm through its Windows command shim, and Git hooks on real commits (first commit on main, protected branches, `commit -a`, Husky and existing hooks left untouched), and tickets across real worktrees (sharing, holding, take-over, removed worktree, required notes, concurrent IDs, parallel view, export, static board, per-worktree checkpoints, event log) and the kit-root entry point. |
-| [DLP Deck pilot](pilot.mjs) | 39 Python tests passed on a temporary copy with the checkout's `.venv` interpreter. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
 | [Start and Adopt](onboard.mjs) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
 | [Local installer](install.mjs) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
 

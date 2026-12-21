@@ -15,6 +15,13 @@ function project(t, profile = 'generic') {
   return { root, run, context };
 }
 
+// Point the project settings at a guide file, as a profile's "guide" key does.
+function addGuide(root, guide = '.harness/guide.md') {
+  const settings = path.join(root, '.harness/project.json');
+  write(settings, JSON.stringify({ ...JSON.parse(read(settings)), guide }, null, 2));
+  write(path.join(root, guide), 'Project guide');
+}
+
 test('skill routes match the installed clients', (t) => {
   const { root, context } = project(t);
   const workflow = read(path.join(root, '.harness/WORKFLOW.md'));
@@ -50,9 +57,10 @@ test('context follows module paths without reading unrelated history', (t) => {
 });
 
 test('context includes the profile guide and deduplicates areas', (t) => {
-  const { context } = project(t, 'dlp-deck');
+  const { root, context } = project(t);
+  addGuide(root);
   const paths = context(['web-design-system', '--area', 'frontend', '--area', 'backend']).split(/\r?\n/);
-  assert.ok(paths.includes('.harness/pilot.md'));
+  assert.ok(paths.includes('.harness/guide.md'));
   assert.equal(paths.filter((entry) => entry === '.harness/conventions/frontend.md').length, 1);
   assert.ok(paths.includes('.harness/conventions/backend.md'));
 });
@@ -108,7 +116,8 @@ test('device choice is recorded once and survives reinstallation', (t) => {
 });
 
 test('explore stays local and preserves existing work', (t) => {
-  const { root, run, context } = project(t, 'dlp-deck');
+  const { root, run, context } = project(t);
+  addGuide(root);
   run(['explore', 'empty'], { ok: false });
   assert.ok(!fs.existsSync(path.join(root, '.harness/local')));
   write(path.join(root, 'index.html'), 'production');
@@ -131,7 +140,7 @@ test('explore stays local and preserves existing work', (t) => {
   assert.ok(!fs.existsSync(path.join(root, '.harness/local/checkpoint.md')));
   const paths = context(['web-explore', '--area', 'frontend']);
   assert.ok(!paths.includes('conventions'));
-  assert.ok(!paths.includes('pilot.md'));
+  assert.ok(!paths.includes('guide.md'));
 });
 
 test('explore rejects a redirected local folder', (t) => {
@@ -152,7 +161,7 @@ test('a conflict blocks every write', (t) => {
 });
 
 test('both clients receive identical skills and entry points', (t) => {
-  const { root } = project(t, 'dlp-deck');
+  const { root } = project(t, 'npm');
   const skills = (client) => Object.fromEntries(fs.readdirSync(path.join(root, client, 'skills'))
     .map((name) => [name, read(path.join(root, client, 'skills', name, 'SKILL.md'))]));
   assert.ok('web-qa' in skills('.agents'));

@@ -4,7 +4,7 @@
 
 Claude and Codex can each lead work on the same web app. Both use the [shared agreement](template/.harness/WORKFLOW.md), project settings and ten skills. Run one writer per checkout.
 
-The local kit requires Node.js 22 or later. Git is used for project status, staged devlog checks and the pilot. No server, Notion account or npm package is required. The scripts use only Node.js built-in modules.
+The local kit requires Node.js 22 or later. Git is used for project status and staged devlog checks. No server, Notion account or npm package is required. The scripts use only Node.js built-in modules.
 
 Node.js scripts handle installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. Optional Git hooks check commit messages and protect `main` once enabled. Nothing else is enforced automatically. Test first in one checkout with one writer. See the [local review](ROADMAP.md#local-review) before relying on test results or Git checks.
 
@@ -31,7 +31,7 @@ node install.mjs ../my-app --apply
 node install.mjs ../my-app --verify
 ~~~
 
-Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts, adds lint configs) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the devlog, are reported as differences. Verification is read-only.
+Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured) and `npm` (expects test and build scripts, adds lint configs). Verify before customization. Later changes to installed files, including the devlog, are reported as differences. Verification is read-only.
 
 The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer copies hook files but never enables them. It does not create remotes or global configuration.
 
@@ -180,14 +180,5 @@ Run `npm test` (or `node --test "tests/*.test.mjs"`) from the kit root. Edit eac
 The kit tracks its own work with its local tickets. The installer refuses to install into the kit, so [harness.mjs](harness.mjs) runs the template commands on the kit repository with its own [settings](.harness/project.json): `node harness.mjs tickets`, `node harness.mjs tickets board --open`, `node harness.mjs check`. It sets `HARNESS_ROOT`, which the commands read once and remove so checks never inherit it.
 
 Keep local trial projects, such as clones compared with and without the kit, in `trials/`. Git ignores the folder, and the installer accepts a project folder under it although it is inside the kit. Clone with `git clone` and remove the `origin` remote so nothing is pushed back to the source.
-
-For the optional [DLP Deck pilot](examples/dlp-deck.md), use a trusted checkout and its existing environment. In PowerShell:
-
-~~~powershell
-node install.mjs ../dlp-deck-video-extractor --profile dlp-deck
-node pilot.mjs ../dlp-deck-video-extractor
-~~~
-
-The first command previews changes. The pilot copies tracked working files, including local edits, into a temporary directory. It installs there, runs resume and the Python suite with the checkout's `.venv` interpreter (or `--python PATH`), and removes the copy. Untracked files stay out of the copy. The pilot does not exercise the full browser journey.
 
 Adapted from [gamedev-harness-kit](https://github.com/mattr13000/gamedev-harness-kit) at dde67d3. [MIT license](LICENSE).
