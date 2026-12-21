@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { KIT, git, read, runNode, snapshot, temporaryDirectory, write } from './helpers.mjs';
+import { KIT, read, runNode, snapshot, temporaryDirectory, write } from './helpers.mjs';
 
 const INSTALLER = path.join(KIT, 'install.mjs');
 
@@ -85,13 +85,4 @@ test('the installer refuses the kit itself and unknown profiles', (t) => {
   runNode(workspace, INSTALLER, ['.', '--profile', 'missing'], { ok: false });
   runNode(workspace, INSTALLER, ['does-not-exist'], { ok: false });
   assert.deepEqual(fs.readdirSync(workspace), []);
-});
-
-test('the installer accepts a project folder under the Git-ignored trials folder', (t) => {
-  const project = path.join(KIT, 'trials', `installer-test-${process.pid}`);
-  fs.mkdirSync(project, { recursive: true });
-  t.after(() => fs.rmSync(project, { recursive: true, force: true }));
-  assert.match(runNode(KIT, INSTALLER, [project, '--apply']), /Applied \d+ new files/);
-  assert.ok(fs.existsSync(path.join(project, '.harness/run.mjs')));
-  git(KIT, 'check-ignore', '-q', project);
 });

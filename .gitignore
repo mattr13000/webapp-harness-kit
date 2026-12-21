@@ -21,9 +21,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Local trial projects, such as clones compared with and without the kit
-/trials/
-
 # Harness data for the kit's own tickets (checkpoint, generated board)
 .harness/local/
 
