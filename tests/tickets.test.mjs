@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { GIT_IDENTITY, git, install, read, runNode, temporaryDirectory, write } from './helpers.mjs';
+import { GIT_IDENTITY, KIT, git, install, read, runNode, temporaryDirectory, write } from './helpers.mjs';
 
 function repository(t) {
   const root = temporaryDirectory(t);
@@ -209,4 +209,34 @@ test('the event log records tickets, checks, checkpoints and commit checks from 
   assert.equal(find('commit.checked').ok, false);
   assert.ok(find('session.resumed'));
   assert.ok(events.every((entry) => entry.time && entry.worktree && entry.branch));
+});
+
+test('the board embeds every ticket safely in one static page outside Git', (t) => {
+  const { root, run } = repository(t);
+  run(['ticket', 'new', 'Search </script><img src=x onerror=alert(1)>']);
+  run(['ticket', 'new', 'Filters']);
+  run(['ticket', 'status', 'APP-2', 'verified', '--evidence', 'tests pass']);
+  assert.match(run(['tickets', 'board']), /Board with 2 tickets written to .*tickets\.html/);
+  const page = read(path.join(root, '.harness/local/tickets.html'));
+  assert.equal(page.match(/<\/script>/g).length, 2);
+  assert.doesNotMatch(page, /<img src=x/);
+  const data = JSON.parse(page.match(/<script type="application\/json" id="data">(.*)<\/script>/)[1]);
+  assert.deepEqual(data.map(({ id, status }) => [id, status]), [['APP-1', 'todo'], ['APP-2', 'verified']]);
+  assert.match(data[0].text, /^# APP-1 Search <\/script>/);
+  assert.deepEqual(data[1].notes.map(({ label, text }) => [label, text]), [['Evidence', 'tests pass']]);
+  assert.doesNotMatch(page, /https?:\/\//);
+  assert.equal(git(root, 'status', '--porcelain', '-uall'), '');
+  assert.match(run(['tickets', 'board', 'extra'], { ok: false }), /board with no other argument/);
+});
+
+test('HARNESS_ROOT points the commands at another project and is not passed on to checks', (t) => {
+  const { root, ticketFile } = repository(t);
+  const settings = path.join(root, '.harness/project.json');
+  write(settings, JSON.stringify({ ...JSON.parse(read(settings)),
+    checks: { clean: ['{node}', '-e', 'process.exit(process.env.HARNESS_ROOT ? 1 : 0)'] } }));
+  const runner = path.join(KIT, 'template/.harness/run.mjs');
+  const env = { ...process.env, HARNESS_ROOT: root };
+  assert.match(runNode(KIT, runner, ['ticket', 'new', 'Search'], { env }), /Created APP-1/);
+  assert.ok(fs.existsSync(ticketFile('APP-1', 'json')));
+  runNode(KIT, runner, ['check', 'clean'], { env });
 });

@@ -10,31 +10,33 @@ Build a standalone harness, use it on real work, then decide when to package it.
 
 Run locally with Claude or Codex, without a server or Notion. Keep the existing installer for disposable trials. DLP Deck is a pilot only. Each row describes an outcome. Prepare technical briefs as work is selected.
 
+The kit tracks its own work with its local tickets. These tables keep the original plan. For live status and the work items outside it (MWH-15 onward), run `node harness.mjs tickets --all` or `node harness.mjs tickets board --open` from the kit root.
+
 ### Implemented, awaiting real client review
 
 | ID | Outcome | Depends on | Acceptance example |
 | --- | --- | --- | --- |
-| MWH-01 | Shared collaboration rules | — | Both leads handle a small fix directly, ask before a significant feature and respect the same approval boundaries. |
-| MWH-02 | Development conventions | 01 | A reviewer can locate UI, data, network and configuration changes and explain file boundaries from plain English headers. |
-| MWH-03 | Context and skill selection | 01 | A backend fix loads applicable local rules, the ticket and relevant procedures. No UI playbook or token limit is imposed. |
-| MWH-04 | Start | 03 | Challenge the stack, capture target devices and stop for approval before setup. |
-| MWH-05 | Adopt | 03 | Run before installation. Present features, open work, problems and edge cases with confidence levels. Stop without writes or ticket proposals. |
-| MWH-14 | Explore a feature in an existing app | 03 | Create and revisit a Git-ignored experiment. Skip production workflows. Keep source files untouched and require approval to integrate. |
-| MWH-07 | Local tickets and handoff (v0) | 01, 03 | Version 0: local tickets in the Git common directory support short summaries, delayed technical briefs, scoped checkpoints and stale-state recovery across worktrees. |
-| MWH-06 | Local entry points and documentation | 04, 05 | Both clients can follow an English local guide. Preview, conflicts, repeated setup and the three existing profiles still work. |
+| MWH-1 | Shared collaboration rules | — | Both leads handle a small fix directly, ask before a significant feature and respect the same approval boundaries. |
+| MWH-2 | Development conventions | 1 | A reviewer can locate UI, data, network and configuration changes and explain file boundaries from plain English headers. |
+| MWH-3 | Context and skill selection | 1 | A backend fix loads applicable local rules, the ticket and relevant procedures. No UI playbook or token limit is imposed. |
+| MWH-4 | Start | 3 | Challenge the stack, capture target devices and stop for approval before setup. |
+| MWH-5 | Adopt | 3 | Run before installation. Present features, open work, problems and edge cases with confidence levels. Stop without writes or ticket proposals. |
+| MWH-14 | Explore a feature in an existing app | 3 | Create and revisit a Git-ignored experiment. Skip production workflows. Keep source files untouched and require approval to integrate. |
+| MWH-7 | Local tickets and handoff (v0) | 1, 3 | Version 0: local tickets in the Git common directory support short summaries, delayed technical briefs, scoped checkpoints and stale-state recovery across worktrees. |
+| MWH-6 | Local entry points and documentation | 4, 5 | Both clients can follow an English local guide. Preview, conflicts, repeated setup and the three existing profiles still work. |
 
 ### Remaining work
 
 | ID | Outcome | Depends on | Acceptance example |
 | --- | --- | --- | --- |
-| MWH-08 | Standalone decisions | 03 | A short guide and compact data produce an offline form for three choices. Recover answers by ID, including comments and deferred choices, before a ticket exists. |
-| MWH-09 | Supervised orchestration | 07 | Show the proposed roles, models and file boundaries. After approval, isolate parallel work, review and integrate only as authorized. |
-| MWH-10 | Guardrails and targeted tests | 02, 03 | Verify scoped changes through shared commands. Preserve useful failures, detect missing checks and avoid unsolicited interactive browsing. |
-| MWH-11 | Git and release | 07, 10 | Rehearse a regular merge and version proposal in a fixture. Protect main. Keep commit, integration, push, release and deployment permissions separate. |
-| MWH-12 | Visual variants and live catalog | 02, 14 | Critique a supplied mockup, compare ten variants, then implement an approved result separately. Show real component states in the app’s development environment. |
-| MWH-13 | Cross-client trial | 06–12 | Complete the pilot below and a small end-to-end feature on an approved test project with the server off. Review gaps before wider use. |
+| MWH-8 | Standalone decisions | 3 | A short guide and compact data produce an offline form for three choices. Recover answers by ID, including comments and deferred choices, before a ticket exists. |
+| MWH-9 | Supervised orchestration | 7 | Show the proposed roles, models and file boundaries. After approval, isolate parallel work, review and integrate only as authorized. |
+| MWH-10 | Guardrails and targeted tests | 2, 3 | Verify scoped changes through shared commands. Preserve useful failures, detect missing checks and avoid unsolicited interactive browsing. |
+| MWH-11 | Git and release | 7, 10 | Rehearse a regular merge and version proposal in a fixture. Protect main. Keep commit, integration, push, release and deployment permissions separate. |
+| MWH-12 | Visual variants and live catalog | 2, 14 | Critique a supplied mockup, compare ten variants, then implement an approved result separately. Show real component states in the app’s development environment. |
+| MWH-13 | Cross-client trial | 6–12 | Complete the pilot below and a small end-to-end feature on an approved test project with the server off. Review gaps before wider use. |
 
-**Next step.** Use the kit on a real project with both clients and collect events. MWH-07 v0 and the optional Git hooks exist. A GitHub Issues sync for moving between machines comes after the ticket format settles. The existing skill names describe procedures. They do not prove the automation in these tickets is complete.
+**Next step.** Use the kit on a real project with both clients and collect events (MWH-19), and compare it with a client alone (MWH-26). MWH-7 v0, the static ticket board and the optional Git hooks exist. A GitHub Issues sync for moving between machines comes after the ticket format settles. The existing skill names describe procedures. They do not prove the automation in these tickets is complete.
 
 ### Acceptance scenario
 
@@ -74,14 +76,14 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 | Evidence | Result |
 | --- | --- |
-| `npm test` | 39 tests passed on Windows with Node.js 24.22 and Git 2.53. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks npm through its Windows command shim, and Git hooks on real commits (first commit on main, protected branches, `commit -a`, Husky and existing hooks left untouched), and tickets across real worktrees (sharing, holding, take-over, removed worktree, required notes, concurrent IDs, parallel view, export, per-worktree checkpoints, event log). |
+| `npm test` | 41 tests passed on Windows with Node.js 24.22 and Git 2.53. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks npm through its Windows command shim, and Git hooks on real commits (first commit on main, protected branches, `commit -a`, Husky and existing hooks left untouched), and tickets across real worktrees (sharing, holding, take-over, removed worktree, required notes, concurrent IDs, parallel view, export, static board, per-worktree checkpoints, event log) and the kit-root entry point. |
 | [DLP Deck pilot](pilot.mjs) | 39 Python tests passed on a temporary copy with the checkout's `.venv` interpreter. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
 | [Start and Adopt](onboard.mjs) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
 | [Local installer](install.mjs) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
 
 ### Reproduced limitations
 
-- **MWH-07.** Version 0 on 2026-12-21: tickets and the event log live in the Git common directory and are shared by every worktree. One worktree holds a ticket at a time. Resume flags removed worktrees. Checkpoints are per checkout. Not yet covered: a GitHub Issues sync between machines, checkpoint history and comparison of uncommitted changes. Untested with a live Claude and Codex handoff.
+- **MWH-7.** Version 0 on 2026-12-21: tickets and the event log live in the Git common directory and are shared by every worktree. One worktree holds a ticket at a time. Resume flags removed worktrees. Checkpoints are per checkout. Not yet covered: a GitHub Issues sync between machines, checkpoint history and comparison of uncommitted changes. Untested with a live Claude and Codex handoff.
 - **MWH-10.** A configured Python unittest discovery command on an empty test directory printed `Ran 0 tests` and exited successfully. The runner propagates the command exit code. Check the actual count before claiming coverage. An unconfigured generic profile fails explicitly.
 - **MWH-11.** Fixed on 2026-12-21: the staged devlog entry heading must start with the exact ticket ID. A regression test covers an APP-1 entry that mentions APP-2. The check still verifies structure only.
 

@@ -20,3 +20,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Harness data for the kit's own tickets (checkpoint, generated board)
+.harness/local/

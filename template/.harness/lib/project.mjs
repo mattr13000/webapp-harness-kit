@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
+// HARNESS_ROOT lets an entry point outside the project, such as the kit's own harness.mjs, choose the root.
+// It is removed at once so commands started from here, such as checks, never inherit it.
+const rootOverride = process.env.HARNESS_ROOT;
+delete process.env.HARNESS_ROOT;
+
+export const ROOT = fs.realpathSync(rootOverride || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 export const LOCAL = path.join(ROOT, '.harness/local');
 
 export function loadConfig() {
