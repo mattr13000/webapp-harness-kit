@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { logEvent } from './events.mjs';
-import { currentPlace, isLiveWorktree, samePath, sharedDirectory } from './git.mjs';
+import { currentPlace, git, isLiveWorktree, samePath, sharedDirectory } from './git.mjs';
+import { orchestrationSettings } from './orchestration.mjs';
 import { ROOT, writeFileAtomic } from './project.mjs';
 
 export const STATUSES = ['todo', 'in-progress', 'blocked', 'verified', 'done', 'dropped'];
@@ -394,7 +395,37 @@ export function parallelPlan(config) {
       }
     }
   });
-  return { ready, waiting, overlaps };
+  return { ready, waiting, overlaps, ...batchesOf(ready.map(({ ticket }) => ticket), active, orchestrationSettings(config)) };
+}
+
+function filesOverlap(first, second) {
+  return first.plan.affectedFiles.some((file) => second.plan.affectedFiles
+    .some((candidate) => scopesOverlap(normalizeScope(file), normalizeScope(candidate))));
+}
+
+// Startable tickets grouped so no two tickets of a batch share files, at most maxParallel per batch.
+// A worker needs affected files and an acceptance checklist; a ticket sharing files with work in progress waits.
+function batchesOf(ready, active, { maxParallel }) {
+  const needsBrief = [];
+  const afterActive = [];
+  const batches = [];
+  for (const ticket of ready) {
+    const missing = [
+      ...(ticket.plan.affectedFiles.length ? [] : ['affected files']),
+      ...(readChecklist(ticket.text)?.some((box) => box.text) ? [] : ['acceptance checklist']),
+    ];
+    const busy = active.filter((other) => filesOverlap(ticket, other)).map((other) => other.state.id);
+    if (missing.length) {
+      needsBrief.push({ ticket, missing });
+    } else if (busy.length) {
+      afterActive.push({ ticket, busy });
+    } else {
+      const batch = batches.find((members) => members.length < maxParallel &&
+        members.every((member) => !filesOverlap(ticket, member)));
+      batch ? batch.push(ticket) : batches.push([ticket]);
+    }
+  }
+  return { batches, needsBrief, afterActive, maxParallel };
 }
 
 export function formatParallelPlan(plan) {
@@ -413,6 +444,24 @@ export function formatParallelPlan(plan) {
       lines.push(`  ${overlap.first} and ${label}: ${overlap.files.join(', ')}`);
     }
   }
+  plan.batches.forEach((batch, index) => {
+    if (index === 0) {
+      lines.push(`Batches for workers (no shared files, at most ${plan.maxParallel} each):`);
+    }
+    lines.push(`  ${index + 1}. ${batch.map((ticket) => ticket.state.id).join(', ')}`);
+  });
+  if (plan.needsBrief.length) {
+    lines.push('Brief first:');
+    for (const { ticket, missing } of plan.needsBrief) {
+      lines.push(`  ${ticket.state.id} needs ${missing.join(' and ')}`);
+    }
+  }
+  if (plan.afterActive.length) {
+    lines.push('After work in progress:');
+    for (const { ticket, busy } of plan.afterActive) {
+      lines.push(`  ${ticket.state.id} shares files with ${busy.join(', ')}`);
+    }
+  }
   if (plan.waiting.length) {
     lines.push('Waiting:');
     for (const { ticket, blockers } of plan.waiting) {
@@ -420,6 +469,34 @@ export function formatParallelPlan(plan) {
     }
   }
   return lines.join('\n');
+}
+
+// Files a branch changed since it left dev, compared with the ticket's affected files.
+// The devlog is expected: a feat commit stages its entry there.
+const ALWAYS_IN_SCOPE = ['production/devlog.md'];
+
+export function ticketScope(config, value, branch, base = 'dev') {
+  const id = normalizeId(config, value);
+  const { plan, text } = loadTicket(ticketsDirectory(), id, ticketPrefix(config));
+  const commits = git(['log', '--oneline', '--no-merges', `${base}..${branch}`]).trim().split(/\r?\n/).filter(Boolean);
+  const changed = git(['diff', '--name-only', `${base}...${branch}`]).trim().split(/\r?\n/).filter(Boolean);
+  const scopes = plan.affectedFiles.map(normalizeScope);
+  const outside = changed.filter((file) => !ALWAYS_IN_SCOPE.includes(file) &&
+    !scopes.some((scope) => scopesOverlap(scope, file)));
+  const boxes = readChecklist(text) ?? [];
+  const lines = [
+    `${id} on ${branch} since ${base}: ${commits.length} commit(s), ${changed.length} changed file(s)`,
+    ...commits.map((commit) => `  ${commit}`),
+    `Acceptance: ${boxes.filter((box) => box.checked).length} of ${boxes.length} boxes ticked`,
+  ];
+  if (!plan.affectedFiles.length) {
+    lines.push('The ticket lists no affected files: review every changed file.');
+  } else if (outside.length) {
+    lines.push('Outside the ticket scope:', ...outside.map((file) => `  ${file}`));
+  } else {
+    lines.push('Every changed file is inside the ticket scope.');
+  }
+  return { text: lines.join('\n'), outside };
 }
 
 // One Markdown file with every ticket. Each state is embedded as JSON in an HTML comment so it can be restored.

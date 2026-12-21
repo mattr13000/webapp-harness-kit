@@ -113,6 +113,19 @@ Every ticket change, check, checkpoint, commit check and refused commit is appen
 
 The ticket system deliberately stays small. It has no search, editing interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 
+## Orchestrate
+
+Say "orchestrate" or "parallélise": the [web-orchestrate](skills/web-orchestrate/SKILL.md) procedure proposes a batch of tickets, launches workers in their own worktrees after approval, reviews their branches and merges them as authorized. The kit never starts an agent itself: the client's delegation tool does.
+
+```sh
+node .harness/run.mjs orchestration
+node .harness/run.mjs orchestration --worker "codex MODEL" --reviewer "claude MODEL" --max 3
+node .harness/run.mjs tickets --parallel
+node .harness/run.mjs ticket scope APP-3 work/APP-3
+```
+
+`orchestration` in `.harness/project.json` starts empty. On the first run the lead asks for the worker and reviewer client and model (or `auto`, where the lead chooses and says why) and how many workers run at once, then saves the answer. `tickets --parallel` groups startable tickets into batches with no shared affected files, lists tickets that need affected files or an acceptance checklist before a worker can take them, and holds back tickets that share files with work in progress. `ticket scope` lists the commits and files a worker branch changed since `dev` and flags files outside the ticket's affected files (the devlog is expected).
+
 ## Decide offline
 
 With three or more open product choices, the agent writes compact questions and opens a static form instead of asking one by one. The [decision guide](template/.harness/conventions/decisions.md) gives the input and output formats.

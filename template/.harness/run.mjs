@@ -10,11 +10,12 @@ import { listDecisions, recordAnswers, saveQuestions, showDecision, writeForm } 
 import { logEvent } from './lib/events.mjs';
 import { git, isInsideGit } from './lib/git.mjs';
 import { branchCheck, commitCheck, hooks } from './lib/git-rules.mjs';
+import { formatOrchestration, saveOrchestration } from './lib/orchestration.mjs';
 import { loadConfig } from './lib/project.mjs';
 import { formatProposal, releaseProposal } from './lib/release.mjs';
 import {
   createTicket, exportTickets, formatParallelPlan, handoffSummary, listTickets, parallelPlan,
-  releaseTicket, setTicketStatus, showTicket, startTicket, STATUSES,
+  releaseTicket, setTicketStatus, showTicket, startTicket, STATUSES, ticketScope,
 } from './lib/tickets.mjs';
 import { DEVICE_TARGETS, prototypeFolder, saveDevices } from './lib/workspace.mjs';
 
@@ -25,7 +26,7 @@ Work and handoff:
   checkpoint --task "ID title" --done RESULT --next ACTION [--blocked DECISION]
 
 Tickets (shared by every worktree of the repository):
-  tickets [--all] [--parallel]    List open tickets, or startable ones and overlapping files
+  tickets [--all] [--parallel]    List open tickets, or startable ones, overlapping files and worker batches
   tickets board [--open]          Write a static HTML board to .harness/local/tickets.html
   tickets export FILE             Write every ticket to one Markdown file
   ticket new TITLE [--depends-on ID ...]
@@ -34,6 +35,11 @@ Tickets (shared by every worktree of the repository):
                                   ${STATUSES.filter((status) => status !== 'in-progress').join(', ')}
   ticket release ID               Free a ticket held by a removed worktree (user approval)
   ticket show ID                  Show state and the plan file to read
+  ticket scope ID BRANCH          Compare the files a worker branch changed since dev with the ticket's affected files
+
+Orchestration (web-orchestrate):
+  orchestration [--worker W] [--reviewer R] [--max N]
+                                  Show or save the worker and reviewer client and model ("auto" lets the lead choose)
 
 Decisions (offline form, see .harness/conventions/decisions.md):
   decide form NAME [--from FILE] [--open]
@@ -110,6 +116,10 @@ function ticketCommand(config, [action, ...rest]) {
     const { positionals } = parse(rest);
     expectPositionals(positionals, 1, 'one ticket ID');
     console.log(showTicket(config, positionals[0]));
+  } else if (action === 'scope') {
+    const { positionals } = parse(rest);
+    expectPositionals(positionals, 2, 'one ticket ID and one branch');
+    console.log(ticketScope(config, positionals[0], positionals[1]).text);
   } else {
     throw new Error(`Unknown ticket action: ${action ?? 'none'}\n\n${USAGE}`);
   }
@@ -192,6 +202,13 @@ function main(argv) {
     ticketCommand(loadConfig(), rest);
   } else if (action === 'tickets') {
     ticketsCommand(loadConfig(), rest);
+  } else if (action === 'orchestration') {
+    const { values, positionals } = parse(rest, {
+      worker: { type: 'string' }, reviewer: { type: 'string' }, max: { type: 'string' },
+    });
+    expectPositionals(positionals, 0, 'only --worker, --reviewer and --max');
+    saveOrchestration(values);
+    console.log(formatOrchestration(loadConfig()));
   } else if (action === 'decide') {
     decideCommand(rest);
   } else if (action === 'check') {
