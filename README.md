@@ -113,6 +113,19 @@ Every ticket change, check, checkpoint, commit check and refused commit is appen
 
 The ticket system deliberately stays small. It has no search, editing interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 
+## Decide offline
+
+With three or more open product choices, the agent writes compact questions and opens a static form instead of asking one by one. The [decision guide](template/.harness/conventions/decisions.md) gives the input and output formats.
+
+```sh
+node .harness/run.mjs decide form search-page --from questions.json --open
+node .harness/run.mjs decide record search-page answers.txt
+node .harness/run.mjs decide show search-page
+node .harness/run.mjs decide list
+```
+
+The form shows each option with its impact and the recommendation, a "decide later" choice and a comment field. It can accept every recommendation at once, keeps a draft in the browser, and follows the browser language (English or French). "Copy answers" gives a short `DECISIONS name` text to paste in the chat. Recording refuses unknown questions or options and refreshes the form. Decisions live beside the tickets in `.git/harness/decisions/`, shared by every worktree and out of Git, so they can be recovered by name before any ticket exists. No server is involved.
+
 ## Release
 
 Releases follow the [web-release](skills/web-release/SKILL.md) procedure, ported from a game project: a `chore: release vX.Y.Z` commit on `dev`, `main` fast-forwarded to it and an annotated tag, with a stop at every failed condition and an approved changelog before any version change. Project-specific parts live in `production/release.md`: version source, changelog file, release checks, delivery channel and rollback. Fill it in with the user before the first release.

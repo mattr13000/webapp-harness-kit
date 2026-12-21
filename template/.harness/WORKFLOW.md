@@ -6,7 +6,7 @@ Claude and Codex can each lead a session. Use the user's language in conversatio
 
 - A clear small fix authorizes the scoped edit and focused checks. Respect requests to plan first. A review or diagnosis stays read-only.
 - For a significant feature, check assumptions and point out omissions. Show a short plan with outcomes, exclusions and risks. Wait for approval before coding. Split work by testable outcomes. Detail only the next ticket. Handle technical subtasks yourself.
-- Ask one question at a time. Recommend a choice and explain its impact. With three or more open choices, offer a decision form if available. Otherwise stay in chat. Honor prior answers within their scope. Ask again for material scope changes.
+- Ask one question at a time. Recommend a choice and explain its impact. With three or more open choices, offer a decision form as described in `.harness/conventions/decisions.md`. Otherwise stay in chat. Honor prior answers within their scope. Ask again for material scope changes.
 
 ## Select context
 
