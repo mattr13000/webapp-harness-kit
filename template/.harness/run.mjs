@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { openFile, writeBoard } from './lib/board.mjs';
 import { CHECKPOINT, checkpointDrift, readCheckpoint, saveCheckpoint } from './lib/checkpoint.mjs';
 import { runChecks } from './lib/checks.mjs';
+import { listDecisions, recordAnswers, saveQuestions, showDecision, writeForm } from './lib/decisions.mjs';
 import { logEvent } from './lib/events.mjs';
 import { git, isInsideGit } from './lib/git.mjs';
 import { branchCheck, commitCheck, hooks } from './lib/git-rules.mjs';
@@ -33,6 +34,13 @@ Tickets (shared by every worktree of the repository):
                                   ${STATUSES.filter((status) => status !== 'in-progress').join(', ')}
   ticket release ID               Free a ticket held by a removed worktree (user approval)
   ticket show ID                  Show state and the plan file to read
+
+Decisions (offline form, see .harness/conventions/decisions.md):
+  decide form NAME [--from FILE] [--open]
+                                  Store questions from FILE and write the form (answers recorded so far fill it in)
+  decide record NAME [FILE]       Record the answers pasted from the form (FILE, or standard input) and refresh the form
+  decide show NAME                Show questions and answers
+  decide list                     List decisions and how many questions are answered
 
 Checks and Git:
   check [NAME ...]                Run configured checks (default_checks without names)
@@ -130,6 +138,38 @@ function ticketsCommand(config, rest) {
   }
 }
 
+function decideCommand(rest) {
+  const { values, positionals } = parse(rest, { from: { type: 'string' }, open: { type: 'boolean', default: false } });
+  const [action, name, file] = positionals;
+  if (action === 'form') {
+    expectPositionals(positionals, 2, 'form and one decision name');
+    if (values.from) {
+      saveQuestions(name, values.from);
+    }
+    const form = writeForm(name);
+    console.log(`Form written to ${form}`);
+    if (values.open) {
+      openFile(form);
+    }
+  } else if (action === 'record') {
+    if (positionals.length < 2 || positionals.length > 3) {
+      throw new Error(`Expected record, one decision name and an optional answers file.\n\n${USAGE}`);
+    }
+    const text = fs.readFileSync(!file || file === '-' ? 0 : file, 'utf8');
+    const { changed } = recordAnswers(name, text);
+    writeForm(name);
+    console.log(`Recorded ${changed.length} changed answer(s) for ${name}.\n\n${showDecision(name)}`);
+  } else if (action === 'show') {
+    expectPositionals(positionals, 2, 'show and one decision name');
+    console.log(showDecision(name));
+  } else if (action === 'list') {
+    expectPositionals(positionals, 1, 'list with no other argument');
+    console.log(listDecisions());
+  } else {
+    throw new Error(`Unknown decide action: ${action ?? 'none'}\n\n${USAGE}`);
+  }
+}
+
 function main(argv) {
   const [action, ...rest] = argv;
   if (!action || action === '--help' || action === '-h') {
@@ -152,6 +192,8 @@ function main(argv) {
     ticketCommand(loadConfig(), rest);
   } else if (action === 'tickets') {
     ticketsCommand(loadConfig(), rest);
+  } else if (action === 'decide') {
+    decideCommand(rest);
   } else if (action === 'check') {
     runChecks(loadConfig(), parse(rest).positionals);
   } else if (action === 'commit-check') {
