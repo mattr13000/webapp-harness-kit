@@ -46,7 +46,7 @@ test('context follows module paths without reading unrelated history', (t) => {
     '.harness/conventions/verification.md', '.harness/conventions/backend.md',
     '.agents/skills/web-implement/SKILL.md',
   ]);
-  assert.ok(context(['web-resume']).split(/\r?\n/).includes('production/session-state/active.md'));
+  assert.ok(context(['web-resume']).split(/\r?\n/).includes('.harness/local/checkpoint.md'));
 });
 
 test('context includes the profile guide and deduplicates areas', (t) => {
@@ -128,7 +128,7 @@ test('explore stays local and preserves existing work', (t) => {
   assert.equal(read(example), 'sample');
   assert.equal(read(path.join(root, 'index.html')), 'production');
   assert.equal(status(), before);
-  assert.ok(!fs.existsSync(path.join(root, 'production/session-state/active.md')));
+  assert.ok(!fs.existsSync(path.join(root, '.harness/local/checkpoint.md')));
   const paths = context(['web-explore', '--area', 'frontend']);
   assert.ok(!paths.includes('conventions'));
   assert.ok(!paths.includes('pilot.md'));
@@ -165,13 +165,13 @@ test('a checkpoint survives handoff and stays out of Git', (t) => {
   run(['checkpoint', '--task', 'APP-5', '--done', 'API', '--next', 'test UI']);
   assert.ok(run(['resume']).includes('test UI'));
   git(root, 'init', '-q');
-  assert.ok(!git(root, 'status', '--porcelain', '-uall').includes('active.md'));
+  assert.ok(!git(root, 'status', '--porcelain', '-uall').includes('checkpoint.md'));
   run(['checkpoint', '--task', 'APP-5'], { ok: false });
 });
 
 test('a checkpoint records its Git position and resume flags drift', (t) => {
   const { root, run } = project(t);
-  const state = path.join(root, 'production/session-state/active.md');
+  const state = path.join(root, '.harness/local/checkpoint.md');
   run(['checkpoint', '--task', 'APP-5', '--done', 'API', '--next', 'test UI']);
   assert.match(read(state), /^Saved: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/m);
   assert.ok(read(state).includes('Branch: none (no Git)'));

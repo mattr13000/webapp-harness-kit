@@ -31,7 +31,7 @@ node install.mjs ../my-app --apply
 node install.mjs ../my-app --verify
 ~~~
 
-Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the backlog, are reported as differences. Verification is read-only.
+Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the devlog, are reported as differences. Verification is read-only.
 
 The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer copies hook files but never enables them. It does not create remotes or global configuration.
 
@@ -84,7 +84,27 @@ node .harness/run.mjs resume
 node .harness/run.mjs check
 ~~~
 
-Each checkpoint replaces the last one in that checkout. It records the save time, branch and commit. Resume warns when the branch or commit has changed since. Checkpoints and local QA evidence are Git-ignored. The current Markdown backlog at `production/backlog.md` can be committed and does not sync across worktrees. Keep sensitive data out of it. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
+Each checkpoint lives in `.harness/local/checkpoint.md` and replaces the last one in that checkout. It records the save time, ticket, branch and commit. Resume warns when the branch or commit has changed since. Checkpoints and local QA evidence are Git-ignored. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
+
+## Track tickets
+
+Tickets are local and shared by every worktree of a repository. They live in the Git common directory under `.git/harness/tickets/`, so they need Git and never appear in commits.
+
+~~~sh
+node .harness/run.mjs ticket new "Search by name" --depends-on APP-3
+node .harness/run.mjs ticket start APP-12
+node .harness/run.mjs ticket status APP-12 verified --evidence "npm test: 42 passed"
+node .harness/run.mjs tickets --parallel
+node .harness/run.mjs tickets export ../tickets-backup.md
+~~~
+
+Each ticket has two files. `APP-12.md` is the plan: user view, `Depends on:` line, `## Affected files` list and technical brief. Agents edit it freely. `APP-12.json` is the state: status, holder, dates and history. Only the commands change it. Statuses are `todo`, `in-progress`, `blocked`, `verified`, `done` and `dropped`. `blocked` needs a reason, `verified` needs evidence, `done` needs the user's acceptance and `dropped` needs acceptance, a reason and a reopening condition.
+
+One worktree holds a ticket at a time. Starting it elsewhere is refused unless `--take-over` is used with user approval. Resume flags tickets held by a removed worktree. `tickets --parallel` lists startable tickets, what the others wait for and planned files shared with other work.
+
+Every ticket change, check, checkpoint, commit check and refused commit is appended to `.git/harness/events.jsonl` with its time, worktree and branch. No model is called. These events are the base for later local metrics.
+
+The ticket system deliberately stays small. It has no search, user interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 
 ## Enable Git hooks
 

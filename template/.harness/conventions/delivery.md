@@ -1,6 +1,6 @@
 # Tickets and Git
 
-Use `production/backlog.md` in the current prototype. Keep ID, title, source, status, scope, exclusions, risks, acceptance examples, verification, dates and commit references. Keep dropped work with its reason and reopening condition. A verified change awaits review until accepted. Record the finishing commit before marking work done.
+Track work with the local tickets described in the shared agreement. The Markdown file of a ticket keeps its title, source, scope, exclusions, risks, acceptance examples, dependencies, affected files and evidence. Its state records status, dates and history. Record the finishing commit in the evidence before setting `verified`. A verified change awaits user acceptance. Dropped work keeps its reason and reopening condition. The versioned devlog is the durable record of delivered work. Run `node .harness/run.mjs tickets export FILE` before moving to another machine.
 
 Use `dev` for routine integration, a dedicated branch for a large feature and isolated branches for parallel workers. Check the actual branch first. If the project uses a different layout, ask before changing it. Preserve intermediate commits with ordinary merges. Follow approval boundaries in the shared agreement.
 
