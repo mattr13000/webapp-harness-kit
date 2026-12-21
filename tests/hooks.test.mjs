@@ -46,9 +46,12 @@ test('enabled hooks allow the first commit on main and refuse later ones', (t) =
 
   git(root, 'switch', '-q', '-c', 'dev');
   assert.equal(commit('--allow-empty', '-m', 'docs: on dev').status, 0);
-  const withoutTask = commit('--allow-empty', '-m', 'fix(queue): resume');
-  assert.notEqual(withoutTask.status, 0);
-  assert.match(withoutTask.stderr, /Missing Task: APP-<number>/);
+  // A quick fix commits without a ticket. A feature still needs one.
+  const quickFix = commit('--allow-empty', '-m', 'fix(ui): move the save button');
+  assert.equal(quickFix.status, 0, quickFix.stderr);
+  const featureWithoutTask = commit('--allow-empty', '-m', 'feat(queue): resume');
+  assert.notEqual(featureWithoutTask.status, 0);
+  assert.match(featureWithoutTask.stderr, /Missing Task: APP-<number>/);
 
   // `commit -a` uses a temporary index. The devlog check must still see the entry.
   write(path.join(root, 'production/devlog.md'), '## APP-3 (Resume)\n- What: resume\n- Why: interrupted\n- Next: none\n');

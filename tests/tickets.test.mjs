@@ -194,8 +194,10 @@ test('the event log records tickets, checks, checkpoints and commit checks from 
   run(['check', 'quick']);
   run(['checkpoint', '--task', 'APP-1 Search', '--done', 'API', '--next', 'UI']);
   const message = path.join(root, 'message.txt');
-  write(message, 'fix: no task');
+  write(message, 'feat: no task');
   run(['commit-check', message], { ok: false });
+  write(message, 'fix(ui): move the save button');
+  run(['commit-check', message]);
   run(['resume']);
   const events = read(path.join(root, '.git/harness/events.jsonl')).trim().split('\n').map((line) => JSON.parse(line));
   const find = (name) => events.find((entry) => entry.event === name);
@@ -206,7 +208,9 @@ test('the event log records tickets, checks, checkpoints and commit checks from 
   assert.equal(find('check').ok, true);
   assert.equal(typeof find('check').durationMs, 'number');
   assert.equal(find('checkpoint.saved').ticket, 'APP-1');
-  assert.equal(find('commit.checked').ok, false);
+  const commitChecks = events.filter((entry) => entry.event === 'commit.checked');
+  assert.equal(commitChecks[0].ok, false);
+  assert.deepEqual([commitChecks[1].ok, commitChecks[1].type, commitChecks[1].ticket], [true, 'fix', null]);
   assert.ok(find('session.resumed'));
   assert.ok(events.every((entry) => entry.time && entry.worktree && entry.branch));
 });

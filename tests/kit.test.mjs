@@ -233,8 +233,12 @@ test('the staged devlog entry must match the task', (t) => {
   run(['commit-check', message]);
   write(message, 'feat: new\n\nTask: APP-22\n');
   run(['commit-check', message], { ok: false });
+  write(message, 'feat: no ticket');
+  assert.match(run(['commit-check', message], { ok: false }), /Missing Task: APP-<number>/);
   write(message, 'fix: no ticket');
-  run(['commit-check', message], { ok: false });
+  run(['commit-check', message]);
+  write(message, 'fix: wrong task line\n\nTask: APP-two\n');
+  assert.match(run(['commit-check', message], { ok: false }), /Write the task line as Task: APP-<number>/);
   write(message, 'docs: readme');
   run(['commit-check', message]);
   write(message, '\uFEFFfix(queue): resume\r\n\r\nTask: APP-2\r\n');

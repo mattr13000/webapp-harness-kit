@@ -4,7 +4,7 @@ Track work with the local tickets described in the shared agreement. The Markdow
 
 Use `dev` for routine integration, a dedicated branch for a large feature and isolated branches for parallel workers. Check the actual branch first. If the project uses a different layout, ask before changing it. Preserve intermediate commits with ordinary merges. Follow approval boundaries in the shared agreement.
 
-Use conventional commits. For `feat` and `fix`, add a separate `Task: PREFIX-12` line using the project prefix. Stage a matching entry at the top of `production/devlog.md` in the same commit.
+Use conventional commits. For `feat`, add a separate `Task: PREFIX-12` line using the project prefix. A `fix` from a ticket adds its line too. A quick fix requested directly needs no ticket: commit it as `fix` without a `Task:` line. Whenever a `Task:` line is present, stage a matching entry at the top of `production/devlog.md` in the same commit.
 
     ## PREFIX-12 (Title)
     - What: Observable change

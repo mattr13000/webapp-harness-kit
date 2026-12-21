@@ -119,7 +119,7 @@ node .harness/run.mjs hooks
 node .harness/run.mjs hooks --disable
 ~~~
 
-Enabling sets `core.hooksPath` to `.harness/git-hooks` for this repository only. The `commit-msg` hook runs `commit-check`. The `pre-commit` hook refuses direct commits on `main`, except the first commit of a new repository. Set `protected_branches` in `.harness/project.json` to protect other names, for example `["master"]`. Merges are not blocked. Approval rules still apply.
+Enabling sets `core.hooksPath` to `.harness/git-hooks` for this repository only. The `commit-msg` hook runs `commit-check`: a `feat` commit needs a `Task:` line, a `fix` may skip it for a quick change, and any `Task:` line needs a matching staged devlog entry. Each check is logged, including fixes committed without a ticket. The `pre-commit` hook refuses direct commits on `main`, except the first commit of a new repository. Set `protected_branches` in `.harness/project.json` to protect other names, for example `["master"]`. Merges are not blocked. Approval rules still apply.
 
 The command refuses to replace another `core.hooksPath`, such as Husky, or existing hooks in `.git/hooks`. In that case, call `node .harness/run.mjs commit-check "$1"` and `node .harness/run.mjs branch-check` from those hooks. `git commit --no-verify` skips the hooks. Use it only when the user asks.
 
