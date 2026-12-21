@@ -1,6 +1,7 @@
 """Shared local commands. Run from a trusted checkout."""
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 import re
 import shutil
@@ -8,9 +9,18 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((ROOT / '.harness/project.json').read_text(encoding='utf8'))
 STATE = ROOT / 'production/session-state/active.md'
 DEVICE_TARGETS = ('desktop-only', 'desktop-first', 'mobile-first', 'multi-device')
+
+
+def load_config():
+    path = ROOT / '.harness/project.json'
+    try:
+        return json.loads(path.read_text(encoding='utf8'))
+    except FileNotFoundError:
+        raise ValueError('Missing .harness/project.json. Restore it or rerun the installer preview.') from None
+    except json.JSONDecodeError as error:
+        raise ValueError(f'Invalid .harness/project.json: {error}') from None
 
 
 def save_devices(target):
@@ -51,9 +61,60 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, encoding='utf8', errors='replace')
 
 
-def check(names):
-    checks = CONFIG['checks']
-    selected = names or CONFIG.get('default_checks', [])
+def git_value(*args):
+    """Return one line of Git output, or None outside a repository or without Git."""
+    try:
+        result = subprocess.run(['git', *args], cwd=ROOT, capture_output=True, encoding='utf8', errors='replace')
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else None
+
+
+def git_position():
+    """Describe the current branch and commit as checkpoint fields."""
+    if git_value('rev-parse', '--is-inside-work-tree') != 'true':
+        return {'Branch': 'none (no Git)', 'Commit': 'none'}
+    return {
+        'Branch': git_value('symbolic-ref', '--short', 'HEAD') or 'detached',
+        'Commit': git_value('rev-parse', '--short', 'HEAD') or 'none',
+    }
+
+
+def save_checkpoint(task, done, next_action, blocked):
+    fields = {'Saved': datetime.now().astimezone().isoformat(timespec='seconds'), **git_position(),
+              'Done': done, 'Next': next_action, 'Blocked': blocked}
+    body = '\n'.join(f'{key}: {value}' for key, value in fields.items())
+    tmp = STATE.with_suffix('.tmp')
+    tmp.write_text(f'# {task}\n\n{body}\n', encoding='utf8')
+    tmp.replace(STATE)
+
+
+def checkpoint_drift(text):
+    """List differences between the saved Git position and the current one."""
+    saved = dict(re.findall(r'(?m)^(Branch|Commit): (.+)$', text))
+    if not saved:
+        return ['Checkpoint has no Git position. Compare it with the branch and diff manually.']
+    current = git_position()
+    return [f'{key} changed: checkpoint {saved[key]}, now {current[key]}.'
+            for key in ('Branch', 'Commit') if key in saved and saved[key] != current[key]]
+
+
+def resume(config):
+    print(config.get('name'), config.get('stack'), 'Checks:', list(config.get('checks', {})))
+    if not STATE.exists():
+        print('No checkpoint yet.')
+    else:
+        text = STATE.read_text(encoding='utf8')
+        print(text)
+        for warning in checkpoint_drift(text):
+            print('Warning:', warning)
+    if git_value('rev-parse', '--is-inside-work-tree') == 'true':
+        print(git('status', '--short', '--branch'))
+
+
+def check(config, names):
+    checks = config.get('checks', {})
+    selected = names or config.get('default_checks', [])
     if not selected:
         raise ValueError('Configure checks and default_checks in .harness/project.json first.')
     for key in selected:
@@ -66,20 +127,20 @@ def check(names):
         subprocess.run(command, cwd=ROOT, check=True)
 
 
-def commit_check(message):
+def commit_check(config, message):
     if not re.match(r'^(feat|fix)(\([^)]+\))?!?:\s', message):
         return
-    prefix = re.escape(CONFIG['prefix'])
+    prefix = re.escape(config['prefix'])
     match = re.search(rf'^Task:\s*({prefix}-[0-9]+)[ \t]*$', message, re.M)
     if not match:
-        raise ValueError('Missing Task: ' + CONFIG['prefix'] + '-<number>')
+        raise ValueError('Missing Task: ' + config['prefix'] + '-<number>')
     diff = git('diff', '--cached', '--no-color', '--unified=0', '--', 'production/devlog.md')
     added = '\n'.join(line[1:] for line in diff.splitlines() if line.startswith('+') and not line.startswith('+++'))
     sections = re.split(r'(?m)^## ', added)
-    if not any(re.search(r'\b' + match[1] + r'\b', entry) and
+    if not any(re.match(re.escape(match[1]) + r'\b', entry) and
                all(re.search(rf'(?m)^- {label}: [^\s]', entry) for label in ('What', 'Why', 'Next'))
                for entry in sections):
-        raise ValueError('Stage the matching devlog entry with What, Why and Next.')
+        raise ValueError(f'Stage a devlog entry headed "## {match[1]} (Title)" with What, Why and Next.')
 
 
 def main():
@@ -102,18 +163,13 @@ def main():
     elif args.action == 'explore':
         print(prototype_folder(args.name, args.existing))
     elif args.action == 'check':
-        check(args.names)
+        check(load_config(), args.names)
     elif args.action == 'commit-check':
-        commit_check(args.message_file.read_text(encoding='utf-8-sig'))
+        commit_check(load_config(), args.message_file.read_text(encoding='utf-8-sig'))
     elif args.action == 'resume':
-        print(CONFIG['name'], CONFIG['stack'], 'Checks:', list(CONFIG['checks']))
-        print(STATE.read_text(encoding='utf8') if STATE.exists() else 'No checkpoint yet.')
-        if (ROOT / '.git').exists():
-            print(git('status', '--short', '--branch'))
+        resume(load_config())
     else:
-        tmp = STATE.with_suffix('.tmp')
-        tmp.write_text(f'# {args.task}\n\nDone: {args.done}\nNext: {args.next}\nBlocked: {args.blocked}\n', encoding='utf8')
-        tmp.replace(STATE)
+        save_checkpoint(args.task, args.done, args.next, args.blocked)
 
 
 if __name__ == '__main__':

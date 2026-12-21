@@ -185,6 +185,37 @@ class HarnessTest(unittest.TestCase):
         self.assertNotIn('active.md', subprocess.check_output(
             ['git', 'status', '--porcelain', '-uall'], cwd=self.root, text=True))
 
+    def test_checkpoint_records_git_position_and_flags_drift(self):
+        install(self.root, 'generic', True)
+        self.cli('checkpoint', '--task', 'APP-5', '--done', 'API', '--next', 'test UI')
+        saved = (self.root / 'production/session-state/active.md').read_text(encoding='utf8')
+        self.assertRegex(saved, r'(?m)^Saved: \d{4}-\d\d-\d\dT')
+        self.assertIn('Branch: none (no Git)', saved)
+        git = ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid']
+        subprocess.run(['git', 'init', '-q', '-b', 'dev'], cwd=self.root, check=True)
+        subprocess.run([*git, 'commit', '-q', '--allow-empty', '-m', 'one'], cwd=self.root, check=True)
+        self.cli('checkpoint', '--task', 'APP-5', '--done', 'API', '--next', 'test UI')
+        saved = (self.root / 'production/session-state/active.md').read_text(encoding='utf8')
+        self.assertIn('Branch: dev', saved)
+        self.assertRegex(saved, r'(?m)^Commit: [0-9a-f]{7,}$')
+        self.assertNotIn('Warning', self.cli('resume'))
+        subprocess.run([*git, 'commit', '-q', '--allow-empty', '-m', 'two'], cwd=self.root, check=True)
+        subprocess.run(['git', 'switch', '-q', '-c', 'feature'], cwd=self.root, check=True)
+        output = self.cli('resume')
+        self.assertIn('Warning: Branch changed: checkpoint dev, now feature.', output)
+        self.assertIn('Warning: Commit changed', output)
+
+    def test_missing_project_settings_fail_without_traceback(self):
+        install(self.root, 'generic', True)
+        (self.root / '.harness/project.json').unlink()
+        for action in ('resume', 'check'):
+            result = subprocess.run([sys.executable, '.harness/run.py', action], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Missing .harness/project.json', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
+        self.cli('checkpoint', '--task', 'APP-5', '--done', 'API', '--next', 'test UI')
+
     def test_check_exit_status(self):
         install(self.root, 'generic', True)
         config = self.root / '.harness/project.json'
@@ -209,4 +240,16 @@ class HarnessTest(unittest.TestCase):
         msg.write_text('fix: no ticket')
         self.cli('commit-check', msg, ok=False)
         msg.write_text('docs: readme')
+        self.cli('commit-check', msg)
+
+    def test_staged_devlog_requires_ticket_in_heading(self):
+        install(self.root, 'generic', True)
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        msg = self.root / 'message'
+        msg.write_text('fix(queue): resume\n\nTask: APP-2\n')
+        log = self.root / 'production/devlog.md'
+        log.write_text('## APP-1 (Queue)\n- What: queue\n- Why: unblocks APP-2\n- Next: none\n')
+        subprocess.run(['git', 'add', 'production/devlog.md'], cwd=self.root, check=True)
+        self.cli('commit-check', msg, ok=False)
+        msg.write_text('fix(queue): resume\n\nTask: APP-1\n')
         self.cli('commit-check', msg)

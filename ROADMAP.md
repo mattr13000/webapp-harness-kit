@@ -75,16 +75,16 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 | Evidence | Result |
 | --- | --- |
-| `python -B -m unittest discover tests -v` | 18 tests passed on Windows with Python 3.10.11. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore and checkpoint commands. |
+| `python -B -m unittest discover tests -v` | 21 tests passed on Windows with Python 3.10.11. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings and devlog heading checks. |
 | [DLP Deck pilot](pilot.py) | 39 Python tests passed on a temporary copy. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
 | [Start and Adopt](onboard.py) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
 | [Local installer](install.py) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
 
 ### Reproduced limitations
 
-- **MWH-07.** In a fresh Git fixture, `production/backlog.md` is visible to Git. Saving APP-2 after APP-1 replaces the active checkpoint. There is no shared ticket store, automatic checkpoint history or stale-state detection. Use one active task per checkout for now.
+- **MWH-07.** In a fresh Git fixture, `production/backlog.md` is visible to Git. Saving APP-2 after APP-1 replaces the active checkpoint. Checkpoints record the save time, branch and commit, and resume warns when the branch or commit changed. There is no shared ticket store or checkpoint history, and uncommitted changes are not compared. Use one active task per checkout for now.
 - **MWH-10.** A configured Python unittest discovery command on an empty test directory printed `Ran 0 tests` and exited successfully. The runner propagates the command exit code. Check the actual count before claiming coverage. An unconfigured generic profile fails explicitly.
-- **MWH-11.** A `fix` with `Task: APP-2` passed when a staged APP-1 entry mentioned APP-2 only in its Why line. Check the heading manually. Require an exact ticket ID in the heading and add a regression test when implementing Git checks.
+- **MWH-11.** Fixed on 2026-12-21: the staged devlog entry heading must start with the exact ticket ID. A regression test covers an APP-1 entry that mentions APP-2. The check still verifies structure only.
 
 ### Maintainer notes
 

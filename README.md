@@ -84,7 +84,7 @@ python .harness/run.py resume
 python .harness/run.py check
 ~~~
 
-Each checkpoint replaces the last one in that checkout. Checkpoints and local QA evidence are Git-ignored. The current Markdown backlog at `production/backlog.md` can be committed and does not sync across worktrees. Keep sensitive data out of it. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
+Each checkpoint replaces the last one in that checkout. It records the save time, branch and commit. Resume warns when the branch or commit has changed since. Checkpoints and local QA evidence are Git-ignored. The current Markdown backlog at `production/backlog.md` can be committed and does not sync across worktrees. Keep sensitive data out of it. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
 
 ## Test the kit
 
