@@ -11,4 +11,4 @@ Give a short overview of the product and architecture. Cover features, open work
 
 Stop for feedback. Do not run project code, tests, builds or setup. Do not write files, checkpoints, fixes or a backlog. Do not propose tickets.
 
-Only if the user later asks for setup, confirm target devices, review existing instructions and checks, preview installation and obtain approval before applying it. After setup, record the agreed target with `python .harness/run.py devices TARGET` using desktop-only, desktop-first, mobile-first or multi-device.
+Only if the user later asks for setup, confirm target devices, review existing instructions and checks, preview installation and obtain approval before applying it. After setup, record the agreed target with `node .harness/run.mjs devices TARGET` using desktop-only, desktop-first, mobile-first or multi-device.

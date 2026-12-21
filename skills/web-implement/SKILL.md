@@ -7,4 +7,4 @@ Follow `.harness/WORKFLOW.md`. Select context for `web-implement` and the affect
 
 For ticket work, read the selected ticket by ID and title. For a small direct fix, use the requested outcome. Map each criterion to an observable assertion and find the nearest existing tests. For bugs capture the failure first. For a contract change trace callers and stale clients. Implement a small vertical slice using existing patterns.
 
-Run named checks via python .harness/run.py check <name>, then the default checks where appropriate. Use web-qa only for relevant journey checks. Use interactive browsing only on request. Review the diff for unrelated edits, sensitive data and stale docs. Return a criterion-by-criterion result and any pending devlog or ticket work.
+Run named checks via node .harness/run.mjs check <name>, then the default checks where appropriate. Use web-qa only for relevant journey checks. Use interactive browsing only on request. Review the diff for unrelated edits, sensitive data and stale docs. Return a criterion-by-criterion result and any pending devlog or ticket work.

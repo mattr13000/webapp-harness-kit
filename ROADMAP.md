@@ -40,7 +40,7 @@ Run locally with Claude or Codex, without a server or Notion. Keep the existing 
 
 1. Use a disposable app copy with no harness. Compare its file paths and contents before and after Adopt. Reject any write, setup action or inferred ticket.
 2. In a separate approved setup phase, preview the DLP Deck profile in the copy. Apply twice. Expect zero additions on the second run. Repeat with conflicting instructions in a fixture and verify no partial installation.
-3. Give the first client a sample ticket to verify download recovery. Check that it records scope, exclusions and evidence before handoff. Run `python .harness/run.py check resume` for the focused check. The separate `python .harness/run.py resume` command reads session state. Report the browser journey as unverified unless separately requested.
+3. Give the first client a sample ticket to verify download recovery. Check that it records scope, exclusions and evidence before handoff. Run `node .harness/run.mjs check resume` for the focused check. The separate `node .harness/run.mjs resume` command reads session state. Report the browser journey as unverified unless separately requested.
 4. Resume with the other client. Verify the ticket, latest evidence, working state and remaining decision. Repeat with roles reversed and a stale checkpoint. Record an unavailable client as untested.
 5. In a disposable Git fixture, verify local data stays out of Git and parallel work stays isolated. Never commit to the source projects. Keep private profiles, cookies and real downloads out of the pilot.
 6. On a separate test project, take a small feature from a short approved plan through implementation, relevant tests, review and handoff. Exercise an offline decision form, a prototype and a delegated task in separate scenarios when needed. Use synthetic data and follow the same approvals as real work.
@@ -75,10 +75,10 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 | Evidence | Result |
 | --- | --- |
-| `python -B -m unittest discover tests -v` | 21 tests passed on Windows with Python 3.10.11. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings and devlog heading checks. |
-| [DLP Deck pilot](pilot.py) | 39 Python tests passed on a temporary copy. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
-| [Start and Adopt](onboard.py) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
-| [Local installer](install.py) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
+| `npm test` | 23 tests passed on Windows with Node.js 24.22. Coverage includes preview, apply, verification, conflicts, repeat setup, profile settings, client parity, context routes, device choice, Explore, checkpoint Git position and drift, missing project settings, devlog heading checks and npm through its Windows command shim. |
+| [DLP Deck pilot](pilot.mjs) | 39 Python tests passed on a temporary copy with the checkout's `.venv` interpreter. HTTP cleanup warnings for 404 and 415 and a generic extractor warning appeared. The pilot runs installation, resume and unit checks. It does not open a browser or reproduce the source Git history. |
+| [Start and Adopt](onboard.mjs) | The script prints instructions and known root names without changing the target. An assistant still has to read the project, review the stack or write the diagnosis. |
+| [Local installer](install.mjs) | Verification compares files against the selected profile and kit. It reports intentional edits as differences. It does not test the installed app. |
 
 ### Reproduced limitations
 

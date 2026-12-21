@@ -7,7 +7,7 @@ Use the isolation rules in `.harness/WORKFLOW.md`. This is a side experiment in 
 
 Start directly from the user's idea. Read only the relevant screens, assets, tokens or interfaces for reference. Review a supplied mockup for important gaps before coding. Skip production plans, tickets, checkpoints, lint, test suites, documentation and Git operations.
 
-Run `python .harness/run.py explore NAME` with a short lowercase slug. Write only inside the returned directory. To iterate on a previous experiment, add `--existing` and check for redirected paths inside it before editing. Never replace another experiment.
+Run `node .harness/run.mjs explore NAME` with a short lowercase slug. Write only inside the returned directory. To iterate on a previous experiment, add `--existing` and check for redirected paths inside it before editing. Never replace another experiment.
 
 Make the smallest runnable example. For a visual idea, prefer a self-contained `index.html` with local assets, mock data and simulated interactions. For a technical question, isolate the operation with synthetic inputs. Avoid live services, credentials, production writes and automatic browser exploration. Dependency and external action approvals still apply.
 
