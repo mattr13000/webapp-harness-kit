@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 export const KIT = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)));
+// Git-ignored folder for local trial projects, such as clones compared with and without the kit.
+export const TRIALS = path.join(KIT, 'trials');
 const SKIPPED_FOLDERS = new Set(['node_modules', '__pycache__']);
 
 export function profileNames() {
@@ -92,8 +94,9 @@ export function install(target, profile = 'generic', { apply = false, verify = f
     throw new Error(`Unknown profile: ${profile}. Choose ${profileNames().join(', ')}.`);
   }
   const root = fs.realpathSync(target);
-  if (!fs.statSync(root).isDirectory() || isInside(KIT, root)) {
-    throw new Error('Choose a project directory outside the kit.');
+  const trialProject = isInside(TRIALS, root) && root !== TRIALS;
+  if (!fs.statSync(root).isDirectory() || (isInside(KIT, root) && !trialProject)) {
+    throw new Error('Choose a project directory outside the kit, or a project folder under trials/.');
   }
   const files = payload(profile, path.basename(root));
   const pending = [];
