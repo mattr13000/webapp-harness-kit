@@ -1,0 +1,102 @@
+# Mattr Web Harness
+
+**Local trial available.** To try the kit in an app, follow [INSTALL.md](INSTALL.md). To continue developing the kit in a fresh session, read [HANDOFF.md](HANDOFF.md).
+
+Claude and Codex can each lead work on the same web app. Both use the [shared agreement](template/.harness/WORKFLOW.md), project settings and ten skills. Run one writer per checkout.
+
+The local kit requires Python 3.10 or later. Git is used for project status, staged devlog checks and the pilot. No server, Notion account or extra Python package is required.
+
+Python handles installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. No hooks enforce those rules automatically. Test first in one checkout with one writer. See the [local review](ROADMAP.md#local-review) before relying on test results or Git checks.
+
+## Before installation
+
+Give either assistant the local path to [INSTALL.md](INSTALL.md). For example, “Follow the local Mattr Web Harness installation guide at ../webapp-harness-kit/INSTALL.md for this project.” The guide works from a local checkout without a package registry.
+
+Ask the assistant to follow [Start](skills/web-start/SKILL.md) for a new project or [Adopt](skills/web-adopt/SKILL.md) for an existing app. From the kit root, either command prints the selected instructions and known top-level paths. The target directory must exist. These commands do not execute project code or install anything. The assistant performs the analysis.
+
+~~~sh
+python onboard.py start ../new-app
+python onboard.py adopt ../existing-app
+~~~
+
+Start reviews the stack, confirms the device target and waits for setup approval. Adopt stops after the overview. Setup is a separate user decision.
+
+## Install into a trusted test directory
+
+Run from the kit root with an existing target directory outside the kit.
+
+~~~sh
+python install.py ../my-app
+python install.py ../my-app --apply
+python install.py ../my-app --verify
+~~~
+
+Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the backlog, are reported as differences. Verification is read-only.
+
+The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer does not create hooks, remotes or global configuration.
+
+## Work with either assistant
+
+Open the installed project root. Ask in your own words. For example, “Give me a read-only overview of this project and stop.” After setup approval, record the agreed device target with `python .harness/run.py devices desktop-first`. Other choices are `desktop-only`, `mobile-first` and `multi-device`. This creates `.harness/devices.json` once. Review later changes directly in that file.
+
+| Task | Claude Code | Codex |
+| --- | --- | --- |
+| Plan a new project | /web-start | $web-start |
+| Inspect an existing app | /web-adopt | $web-adopt |
+| Try a disposable feature in an existing app | /web-explore | $web-explore |
+| Plan a feature | /web-feature | $web-feature |
+| Design components | /web-design-system | $web-design-system |
+| Implement a change | /web-implement | $web-implement |
+| Verify a journey | /web-qa | $web-qa |
+| Review changes | /web-review | $web-review |
+| Resume work | /web-resume | $web-resume |
+| Prepare a release | /web-release | $web-release |
+
+## Explore a feature
+
+Ask for a disposable prototype inside an existing app. The assistant uses `python .harness/run.py explore queue-layout` to create `.harness/local/prototypes/queue-layout/`. The command only prepares the folder. The assistant writes the experiment there using sample data. To continue, use the same name with `--existing`. Existing folders are never overwritten by the command.
+
+Local experiments are Git-ignored. Skip tickets, checkpoints, production lint and test suites. Keep dependencies and external actions subject to approval. Promotion requires a separate production change. Folder isolation is a workflow rule, not an operating system sandbox.
+
+## Inspect the context for a task
+
+Run these examples from an installed project. Substitute the paths you plan to touch.
+
+~~~sh
+python .harness/context.py web-implement src/api/orders.py --area backend
+python .harness/context.py web-review src/ui src/api --area frontend --area backend --client claude
+~~~
+
+The assistant selects the task and areas. The command lists paths without printing document contents or changing files. Both skill copies are identical. The default list uses the Codex copy. If skill discovery fails, open the listed skill directly.
+
+1. The root entry points refer to the same working agreement and project settings.
+2. Optional `HARNESS.md` files add rules for their directory and descendants. For example, `src/api/HARNESS.md` applies to orders in the first example. Keep module rules specific to that scope.
+3. The selected skill and [conventions](template/.harness/conventions/) describe how to work. A backend-only change needs no frontend guide.
+4. The assistant reads relevant ticket details, nearby tests and the current diff as needed. Only the resume route lists an existing checkpoint. The command does not ingest conversations or manage native client memory.
+
+## Run checks and hand off work
+
+Use the project's Python interpreter. Configure checks as argument arrays in `.harness/project.json`. The runner replaces `{python}` with the current interpreter. Use named checks for focused work. Without names it runs `default_checks`. An empty selection or the first failure stops the command.
+
+~~~sh
+python .harness/run.py checkpoint --task "APP-7 Search" --done "API tested" --next "Check empty results"
+python .harness/run.py resume
+python .harness/run.py check
+~~~
+
+Each checkpoint replaces the last one in that checkout. Checkpoints and local QA evidence are Git-ignored. The current Markdown backlog at `production/backlog.md` can be committed and does not sync across worktrees. Keep sensitive data out of it. Follow the [delivery guide](template/.harness/conventions/delivery.md) for commits.
+
+## Test the kit
+
+Run `python -B -m unittest discover tests -v` from the kit root. Edit each [skill](skills/) once. The installer copies it into both client trees.
+
+For the optional [DLP Deck pilot](examples/dlp-deck.md), use a trusted checkout and its existing environment. In PowerShell:
+
+~~~powershell
+python install.py ../dlp-deck-video-extractor --profile dlp-deck
+../dlp-deck-video-extractor/.venv/Scripts/python.exe pilot.py ../dlp-deck-video-extractor
+~~~
+
+The first command previews changes. The pilot copies tracked working files, including local edits, into a temporary directory. It installs there, runs resume and the Python suite, and removes the copy. Untracked files stay out of the copy. The pilot does not exercise the full browser journey.
+
+Adapted from [gamedev-harness-kit](https://github.com/mattr13000/gamedev-harness-kit) at dde67d3. [MIT license](LICENSE).

@@ -1,0 +1,1 @@
+{"stack":["Node.js"],"tickets":"local","prefix":"APP","checks":{"test":["npm","test"],"build":["npm","run","build"]},"default_checks":["test"]}

@@ -1,0 +1,13 @@
+{
+  "name":"DLP Deck",
+  "stack":["Python", "yt-dlp", "HTML", "CSS", "JavaScript modules"],
+  "tickets":"local",
+  "prefix":"DLP",
+  "checks":{
+    "unit":["{python}", "-m", "unittest", "discover", "tests"],
+    "recovery":["{python}", "-m", "unittest", "discover", "tests", "-p", "test_recovery.py"],
+    "resume":["{python}", "-m", "unittest", "discover", "tests", "-p", "test_partial_files.py"]
+  },
+  "default_checks":["unit"],
+  "guide":".harness/pilot.md"
+}
