@@ -26,3 +26,6 @@ desktop.ini
 
 # Harness data for the kit's own tickets (checkpoint, generated board)
 .harness/local/
+
+# Early-development notes, kept local only
+/KNOWLEDGE.md
