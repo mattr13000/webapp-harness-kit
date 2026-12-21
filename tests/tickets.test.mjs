@@ -25,6 +25,10 @@ function addWorktree(t, root, branch) {
   return folder;
 }
 
+function tickChecklist(file) {
+  write(file, read(file).replace(/^- \[ \]$/m, '- [x] Search returns matches. Evidence: npm test'));
+}
+
 function listAffectedFiles(file, entries) {
   write(file, read(file).replace('## Affected files\n', `## Affected files\n\n${entries.map((entry) => `- \`${entry}\` planned`).join('\n')}\n`));
 }
@@ -45,12 +49,36 @@ test('a ticket created in one worktree is visible from another and stays out of 
   assert.match(run(['ticket', 'new', 'Search', 'by', 'name']), /Created APP-1\. Write its plan in .*APP-1\.md/);
   assert.equal(JSON.parse(read(ticketFile('APP-1', 'json'))).status, 'todo');
   assert.match(read(ticketFile('APP-1', 'md')), /^# APP-1 Search by name\n\nDepends on: none\n/);
+  assert.match(read(ticketFile('APP-1', 'md')), /^## Open decisions\n\nProduct choices the user has not settled\./m);
   assert.match(runIn(worktree)(['tickets']), /APP-1\s+todo\s+Search by name/);
   assert.equal(git(root, 'status', '--porcelain', '-uall'), '');
   run(['ticket', 'new', 'Filters', '--depends-on', 'app-1']);
   assert.match(read(ticketFile('APP-2', 'md')), /^Depends on: APP-1$/m);
   assert.match(run(['ticket', 'new', 'Broken', '--depends-on', 'APP-9'], { ok: false }), /Unknown ticket: APP-9/);
   assert.match(run(['ticket', 'new'], { ok: false }), /title/);
+});
+
+test('verified needs every acceptance box ticked with its evidence', (t) => {
+  const { run, ticketFile } = repository(t);
+  const plan = ticketFile('APP-1', 'md');
+  const verify = () => run(['ticket', 'status', 'APP-1', 'verified', '--evidence', 'npm test'], { ok: false });
+  run(['ticket', 'new', 'Form']);
+  assert.match(verify(), /APP-1 cannot be verified yet\. Update the acceptance checklist in .*APP-1\.md\.\n {2}Unchecked: \(empty box\)/);
+  write(plan, read(plan).replace(/^- \[ \]$/m, '- [x] Refuses a blank name\n- [ ] Shows the saved title'));
+  const refusal = verify();
+  assert.match(refusal, /Unchecked: Shows the saved title/);
+  assert.match(refusal, /No evidence: Refuses a blank name\. Write it as "- \[x\] Requirement\. Evidence: \.\.\."/);
+  assert.match(run(['ticket', 'show', 'APP-1']), /Acceptance: 1 of 2 boxes ticked/);
+  write(plan, read(plan)
+    .replace('- [x] Refuses a blank name', '- [x] Refuses a blank name. Evidence: tests/form.test.mjs')
+    .replace('- [ ] Shows the saved title', '* [X] Shows the saved title. evidence: checked in the browser'));
+  run(['ticket', 'status', 'APP-1', 'verified', '--evidence', 'npm test']);
+  assert.equal(JSON.parse(read(ticketFile('APP-1', 'json'))).status, 'verified');
+  run(['ticket', 'new', 'Old plan']);
+  write(ticketFile('APP-2', 'md'), '# APP-2 Old plan\n\nDepends on: none\n');
+  assert.match(run(['ticket', 'status', 'APP-2', 'verified', '--evidence', 'npm test'], { ok: false }), /APP-2 has no acceptance checklist\. Add a "## Acceptance checklist" section/);
+  assert.match(run(['ticket', 'show', 'APP-2']), /Acceptance: no checklist/);
+  assert.equal(JSON.parse(read(ticketFile('APP-2', 'json'))).history.length, 1);
 });
 
 test('one worktree holds a ticket at a time and taking over is explicit', (t) => {
@@ -94,6 +122,7 @@ test('status changes require their notes and keep a history', (t) => {
   run(['ticket', 'status', 'APP-1', 'blocked', '--reason', 'Waiting for API key']);
   assert.ok(JSON.parse(read(ticketFile('APP-1', 'json'))).holder, 'blocked keeps the holder');
   assert.match(run(['ticket', 'status', 'APP-1', 'verified'], { ok: false }), /needs --evidence/);
+  tickChecklist(ticketFile('APP-1', 'md'));
   run(['ticket', 'status', 'APP-1', 'verified', '--evidence', 'npm test: 42 passed']);
   assert.equal(JSON.parse(read(ticketFile('APP-1', 'json'))).holder, null);
   assert.match(run(['resume']), /Awaiting user acceptance:\n {2}APP-1 Search/);
@@ -107,7 +136,7 @@ test('status changes require their notes and keep a history', (t) => {
   assert.match(run(['ticket', 'status', 'APP-2', 'shipped'], { ok: false }), /Unknown status/);
   const history = JSON.parse(read(ticketFile('APP-1', 'json'))).history.map((entry) => entry.to);
   assert.deepEqual(history, ['todo', 'in-progress', 'blocked', 'verified', 'done']);
-  assert.match(run(['ticket', 'show', 'APP-1']), /Status: done\n.*\n.*\n.*\nLast change: .* verified -> done \(accepted: User tried it in chat\)/);
+  assert.match(run(['ticket', 'show', 'APP-1']), /Status: done\n.*\n.*\n.*\nAcceptance: 1 of 1 boxes ticked\nLast change: .* verified -> done \(accepted: User tried it in chat\)/);
   assert.equal(run(['tickets']).trim(), 'No open tickets.');
   assert.match(run(['tickets', '--all']), /APP-1\s+done[\s\S]*APP-2\s+dropped/);
 });
@@ -152,6 +181,7 @@ test('the parallel view reads dependencies and affected files from the plan', (t
   view = run(['tickets', '--parallel']);
   assert.doesNotMatch(view, / {2}APP-1 Search \(/);
   assert.match(view, /APP-5 and APP-3 \(in progress\): \.\/src\/profile\/avatar\.tsx/);
+  tickChecklist(ticketFile('APP-1', 'md'));
   run(['ticket', 'status', 'APP-1', 'verified', '--evidence', 'tests pass']);
   assert.match(run(['tickets', '--parallel']), /Startable now:[\s\S]*APP-2 Filters/);
   assert.match(run(['ticket', 'show', 'APP-2']), /Depends on: APP-1\nAffected files: src\/search\/filters\/\*\*/);
@@ -194,8 +224,10 @@ test('the event log records tickets, checks, checkpoints and commit checks from 
   run(['check', 'quick']);
   run(['checkpoint', '--task', 'APP-1 Search', '--done', 'API', '--next', 'UI']);
   const message = path.join(root, 'message.txt');
-  write(message, 'fix: no task');
+  write(message, 'feat: no task');
   run(['commit-check', message], { ok: false });
+  write(message, 'fix(ui): move the save button');
+  run(['commit-check', message]);
   run(['resume']);
   const events = read(path.join(root, '.git/harness/events.jsonl')).trim().split('\n').map((line) => JSON.parse(line));
   const find = (name) => events.find((entry) => entry.event === name);
@@ -206,15 +238,18 @@ test('the event log records tickets, checks, checkpoints and commit checks from 
   assert.equal(find('check').ok, true);
   assert.equal(typeof find('check').durationMs, 'number');
   assert.equal(find('checkpoint.saved').ticket, 'APP-1');
-  assert.equal(find('commit.checked').ok, false);
+  const commitChecks = events.filter((entry) => entry.event === 'commit.checked');
+  assert.equal(commitChecks[0].ok, false);
+  assert.deepEqual([commitChecks[1].ok, commitChecks[1].type, commitChecks[1].ticket], [true, 'fix', null]);
   assert.ok(find('session.resumed'));
   assert.ok(events.every((entry) => entry.time && entry.worktree && entry.branch));
 });
 
 test('the board embeds every ticket safely in one static page outside Git', (t) => {
-  const { root, run } = repository(t);
+  const { root, run, ticketFile } = repository(t);
   run(['ticket', 'new', 'Search </script><img src=x onerror=alert(1)>']);
   run(['ticket', 'new', 'Filters']);
+  tickChecklist(ticketFile('APP-2', 'md'));
   run(['ticket', 'status', 'APP-2', 'verified', '--evidence', 'tests pass']);
   assert.match(run(['tickets', 'board']), /Board with 2 tickets written to .*tickets\.html/);
   const page = read(path.join(root, '.harness/local/tickets.html'));

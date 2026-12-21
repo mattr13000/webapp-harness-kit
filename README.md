@@ -99,7 +99,7 @@ node .harness/run.mjs tickets board --open
 node .harness/run.mjs tickets export ../tickets-backup.md
 ~~~
 
-Each ticket has two files. `APP-12.md` is the plan: user view, `Depends on:` line, `## Affected files` list and technical brief. Agents edit it freely. `APP-12.json` is the state: status, holder, dates and history. Only the commands change it. Statuses are `todo`, `in-progress`, `blocked`, `verified`, `done` and `dropped`. `blocked` needs a reason, `verified` needs evidence, `done` needs the user's acceptance and `dropped` needs acceptance, a reason and a reopening condition.
+Each ticket has two files. `APP-12.md` is the plan: user view, `## Acceptance checklist`, `## Open decisions`, `Depends on:` line, `## Affected files` list and technical brief. Agents edit it freely. `APP-12.json` is the state: status, holder, dates and history. Only the commands change it. Statuses are `todo`, `in-progress`, `blocked`, `verified`, `done` and `dropped`. `blocked` needs a reason, `verified` needs evidence and every acceptance box ticked with its own evidence, `done` needs the user's acceptance and `dropped` needs acceptance, a reason and a reopening condition.
 
 One worktree holds a ticket at a time. Starting it elsewhere is refused unless `--take-over` is used with user approval. Resume flags tickets held by a removed worktree. `tickets --parallel` lists startable tickets, what the others wait for and planned files shared with other work.
 
@@ -119,7 +119,7 @@ node .harness/run.mjs hooks
 node .harness/run.mjs hooks --disable
 ~~~
 
-Enabling sets `core.hooksPath` to `.harness/git-hooks` for this repository only. The `commit-msg` hook runs `commit-check`. The `pre-commit` hook refuses direct commits on `main`, except the first commit of a new repository. Set `protected_branches` in `.harness/project.json` to protect other names, for example `["master"]`. Merges are not blocked. Approval rules still apply.
+Enabling sets `core.hooksPath` to `.harness/git-hooks` for this repository only. The `commit-msg` hook runs `commit-check`: a `feat` commit needs a `Task:` line, a `fix` may skip it for a quick change, and any `Task:` line needs a matching staged devlog entry. Each check is logged, including fixes committed without a ticket. The `pre-commit` hook refuses direct commits on `main`, except the first commit of a new repository. Set `protected_branches` in `.harness/project.json` to protect other names, for example `["master"]`. Merges are not blocked. Approval rules still apply.
 
 The command refuses to replace another `core.hooksPath`, such as Husky, or existing hooks in `.git/hooks`. In that case, call `node .harness/run.mjs commit-check "$1"` and `node .harness/run.mjs branch-check` from those hooks. `git commit --no-verify` skips the hooks. Use it only when the user asks.
 

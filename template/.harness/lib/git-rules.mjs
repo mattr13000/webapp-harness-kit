@@ -14,13 +14,23 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// A feat commit needs its ticket. A fix may skip it, so a quick prompt stays quick up to the commit.
+// Whenever a Task line is present, the staged devlog entry must match it.
 function checkCommitMessage(config, message) {
-  if (!/^(?:feat|fix)(?:\([^)]+\))?!?:\s/.test(message)) {
+  const type = message.match(/^(feat|fix)(?:\([^)]+\))?!?:\s/)?.[1];
+  if (!type) {
     return null;
   }
   const prefix = escapeRegExp(config.prefix);
-  const task = message.match(new RegExp(`^Task:\\s*(${prefix}-[0-9]+)[ \\t]*$`, 'm'))?.[1];
+  const taskLine = message.match(/^Task:.*$/m)?.[0];
+  const task = taskLine?.match(new RegExp(`^Task:\\s*(${prefix}-[0-9]+)[ \\t]*$`))?.[1];
+  if (taskLine && !task) {
+    throw new Error(`Write the task line as Task: ${config.prefix}-<number>`);
+  }
   if (!task) {
+    if (type === 'fix') {
+      return { type, ticket: null };
+    }
     throw new Error(`Missing Task: ${config.prefix}-<number>`);
   }
   const diff = git(['diff', '--cached', '--no-color', '--unified=0', '--', 'production/devlog.md']);
@@ -34,14 +44,14 @@ function checkCommitMessage(config, message) {
   if (!hasEntry) {
     throw new Error(`Stage a devlog entry headed "## ${task} (Title)" with What, Why and Next.`);
   }
-  return task;
+  return { type, ticket: task };
 }
 
 export function commitCheck(config, message) {
   try {
-    const ticket = checkCommitMessage(config, message);
-    if (ticket) {
-      logEvent('commit.checked', { ticket, ok: true });
+    const result = checkCommitMessage(config, message);
+    if (result) {
+      logEvent('commit.checked', { type: result.type, ticket: result.ticket, ok: true });
     }
   } catch (error) {
     logEvent('commit.checked', { ok: false, reason: error.message });
