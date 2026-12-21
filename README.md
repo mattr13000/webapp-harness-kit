@@ -31,7 +31,7 @@ node install.mjs ../my-app --apply
 node install.mjs ../my-app --verify
 ~~~
 
-Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the devlog, are reported as differences. Verification is read-only.
+Review the preview before applying. Use the same profile for all three commands. The [profiles](profiles/) are `generic` (default, no checks configured), `npm` (expects test and build scripts, adds lint configs) and `dlp-deck` (pilot). Verify before customization. Later changes to installed files, including the devlog, are reported as differences. Verification is read-only.
 
 The installer preserves identical files and stops before writing if it finds conflicts. For an older installation, preview in a fresh directory and review differences before merging. There is no automatic upgrade. The installer copies hook files but never enables them. It does not create remotes or global configuration.
 
@@ -77,6 +77,10 @@ The assistant selects the task and areas. The command lists paths without printi
 ## Run checks and hand off work
 
 Configure checks as argument arrays in `.harness/project.json`, for example `["npm", "test"]`. The runner replaces `{node}` with the current Node.js. For Python projects it replaces `{python}` with `HARNESS_PYTHON`, the project's `.venv` interpreter, or `python3` or `python` on the PATH, in that order. On Windows, `.cmd` tools such as `npm` run through `cmd.exe`. Use named checks for focused work. Without names it runs `default_checks`. An empty selection or the first failure stops the command.
+
+A check can also be a list of argument arrays, run in order. `{changed}` becomes the files changed in this checkout: committed since the branch left `dev`, staged, unstaged and untracked, without the harness folders. `{changed:.ts,.css}` keeps those extensions. A command whose `{changed}` is empty is skipped. A passing check prints one line. A failing one prints the end of its output and keeps the full output in `.harness/local/checks/NAME.log`. A run that reports zero tests (`Ran 0 tests`, `tests 0`, `no tests ran`, `No test files found`, `No tests found`) fails.
+
+The `npm` profile adds `.oxlintrc.json` and `prettier.config.mjs` with the game kit settings and a `lint` check on changed files: the dependency-free [style](template/.harness/lint/style.mjs) and [color](template/.harness/lint/colors.mjs) scripts, then oxlint and prettier through `npx --no-install`. The project needs `oxlint` and `prettier` as dev dependencies, installed only with the user's approval. `lint-all` scans `src`. The `lint` settings in `.harness/project.json` set the scanned files (`files`, default `src/**`), the design token files allowed to hold color literals (`tokens`), `max_line_length` and `tab_width`.
 
 ~~~sh
 node .harness/run.mjs checkpoint --task "APP-7 Search" --done "API tested" --next "Check empty results"

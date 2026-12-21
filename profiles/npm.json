@@ -1,1 +1,31 @@
-{"stack":["Node.js"],"tickets":"local","prefix":"APP","checks":{"test":["npm","test"],"build":["npm","run","build"]},"default_checks":["test"]}
+{
+  "stack": ["Node.js"],
+  "tickets": "local",
+  "prefix": "APP",
+  "checks": {
+    "test": ["npm", "test"],
+    "build": ["npm", "run", "build"],
+    "lint": [
+      ["{node}", ".harness/lint/style.mjs", "{changed:.js,.jsx,.mjs,.cjs,.ts,.tsx}"],
+      ["{node}", ".harness/lint/colors.mjs", "{changed:.js,.jsx,.mjs,.cjs,.ts,.tsx,.css,.scss}"],
+      ["npx", "--no-install", "oxlint", "{changed:.js,.jsx,.mjs,.cjs,.ts,.tsx}"],
+      ["npx", "--no-install", "prettier", "--check", "{changed:.js,.jsx,.mjs,.cjs,.ts,.tsx,.css,.scss}"]
+    ],
+    "lint-all": [
+      ["{node}", ".harness/lint/style.mjs"],
+      ["{node}", ".harness/lint/colors.mjs"],
+      ["npx", "--no-install", "oxlint", "src"],
+      ["npx", "--no-install", "prettier", "--check", "src"]
+    ]
+  },
+  "default_checks": ["lint", "test"],
+  "lint": {
+    "files": ["src/**"],
+    "tokens": []
+  },
+  "files": {
+    ".oxlintrc.json": "profiles/npm/oxlintrc.json",
+    "prettier.config.mjs": "profiles/npm/prettier.config.mjs"
+  },
+  "next_steps": ["With the user's approval, add the lint tools as dev dependencies: npm install --save-dev oxlint prettier"]
+}

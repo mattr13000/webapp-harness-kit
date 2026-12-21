@@ -9,5 +9,6 @@
     "resume":["{python}", "-m", "unittest", "discover", "tests", "-p", "test_partial_files.py"]
   },
   "default_checks":["unit"],
-  "guide":".harness/pilot.md"
+  "guide":".harness/pilot.md",
+  "files":{".harness/pilot.md":"examples/dlp-deck.md"}
 }

@@ -206,8 +206,11 @@ test('checks propagate exit status and substitute the Node.js interpreter', (t) 
     fail: ['{node}', '-e', 'process.exit(3)'],
     spaced: ['{node}', '-e', 'console.log(process.argv[1])', 'two words'],
   } }));
-  assert.ok(run(['check', 'pass']).includes('42'));
-  assert.ok(run(['check', 'spaced']).includes('two words'));
+  const log = (name) => read(path.join(root, '.harness/local/checks', `${name}.log`));
+  assert.match(run(['check', 'pass']), /^pass passed in [\d.]+s/);
+  assert.ok(log('pass').includes('42'));
+  run(['check', 'spaced']);
+  assert.ok(log('spaced').includes('two words'));
   assert.match(run(['check', 'fail'], { ok: false }), /exit code 3/);
   run(['check', 'unknown'], { ok: false });
   run(['check', 'toString'], { ok: false });
@@ -219,7 +222,8 @@ const hasNpm = spawnSync('npm', ['--version'], { shell: true }).status === 0;
 test('checks run npm through its Windows command shim', { skip: !hasNpm && 'npm is not installed' }, (t) => {
   const { root, run } = project(t, 'npm');
   write(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node -e "console.log(\'npm says hi\')"' } }));
-  assert.ok(run(['check', 'test']).includes('npm says hi'));
+  run(['check', 'test']);
+  assert.ok(read(path.join(root, '.harness/local/checks/test.log')).includes('npm says hi'));
 });
 
 test('the staged devlog entry must match the task', (t) => {

@@ -30,10 +30,20 @@ function listFiles(directory, prefix = '') {
   return files;
 }
 
+// A profile's "next_steps": actions the installer never runs itself, shown after the file list.
+function profileNextSteps(profile) {
+  const settings = JSON.parse(fs.readFileSync(path.join(KIT, 'profiles', `${profile}.json`), 'utf8'));
+  return settings.next_steps ?? [];
+}
+
 // Every file the profile installs, keyed by its POSIX path relative to the project root.
 function payload(profile, projectName) {
   const settings = JSON.parse(fs.readFileSync(path.join(KIT, 'profiles', `${profile}.json`), 'utf8'));
   settings.name = settings.name || projectName;
+  // A profile's "files" map installs extra files: destination path to a source path in the kit.
+  const extraFiles = settings.files ?? {};
+  delete settings.files;
+  delete settings.next_steps;
   const files = new Map();
   for (const relative of listFiles(path.join(KIT, 'template'))) {
     files.set(relative, fs.readFileSync(path.join(KIT, 'template', relative)));
@@ -48,8 +58,8 @@ function payload(profile, projectName) {
       }
     }
   }
-  if (profile === 'dlp-deck') {
-    files.set('.harness/pilot.md', fs.readFileSync(path.join(KIT, 'examples/dlp-deck.md')));
+  for (const [destination, source] of Object.entries(extraFiles)) {
+    files.set(destination, fs.readFileSync(path.join(KIT, source)));
   }
   return files;
 }
@@ -126,7 +136,7 @@ export function install(target, profile = 'generic', { apply = false, verify = f
       fs.writeFileSync(destination, files.get(relative), { flag: 'wx' });
     }
   }
-  return { root, profile, total: files.size, created: pending };
+  return { root, profile, total: files.size, created: pending, nextSteps: profileNextSteps(profile) };
 }
 
 function main(argv) {
@@ -159,6 +169,10 @@ function main(argv) {
     console.log(`create ${relative}`);
   }
   console.log(`${values.apply ? 'Applied' : 'Preview only'} ${result.created.length} new files`);
+  if (result.nextSteps.length) {
+    console.log('Next steps, not run by the installer:');
+    result.nextSteps.forEach((step) => console.log(`- ${step}`));
+  }
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
