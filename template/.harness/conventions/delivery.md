@@ -11,6 +11,6 @@ Use conventional commits. For `feat` and `fix`, add a separate `Task: PREFIX-12`
     - Why: User impact or decision
     - Next: Remaining work or none
 
-Run `python .harness/run.py commit-check <message-file>` on the proposed message and staged diff. It checks structure only. Review the content and file scope yourself.
+Run `node .harness/run.mjs commit-check <message-file>` on the proposed message and staged diff. It checks structure only. Review the content and file scope yourself.
 
 For releases, propose a patch for fixes, a minor for features and a major for breaking changes after stabilization. The user decides when to ship 1.0.0. Obtain changelog approval, verify the release and prepare the version on dev. Merge into main and tag only as authorized. Push and deployment require separate approval.

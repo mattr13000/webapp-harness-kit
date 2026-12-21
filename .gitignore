@@ -1,14 +1,11 @@
-# Python
+# Node.js
+node_modules/
+npm-debug.log*
+coverage/
+
+# Leftovers from the former Python scripts
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.coverage
-htmlcov/
-build/
-dist/
-*.egg-info/
 
 # Secrets and local settings
 .env

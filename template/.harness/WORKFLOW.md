@@ -12,7 +12,7 @@ Claude and Codex can each lead a session. Use the user's language in conversatio
 
 ## Select context
 
-Use the smallest relevant route. Run `python .harness/context.py SKILL [PATH ...]` from the project root. Add `--area frontend` or `--area backend` for the layers touched. Repeat for both. Use `--client claude` to list the Claude copy. Both copies have the same content. The command lists paths. Read those needed for the current step, skipping files already in context.
+Use the smallest relevant route. Run `node .harness/context.mjs SKILL [PATH ...]` from the project root. Add `--area frontend` or `--area backend` for the layers touched. Repeat for both. Use `--client claude` to list the Claude copy. Both copies have the same content. The command lists paths. Read those needed for the current step, skipping files already in context.
 
 | Request | Skill |
 | --- | --- |
@@ -43,4 +43,4 @@ Read `.harness/project.json` for stack, checks and any configured guide. Use `.h
 
 Keep routine bookkeeping quiet. Report changed behavior, verification, skipped checks and risks. Distinguish technical readiness from user acceptance. Preserve open decisions.
 
-At meaningful transitions during authorized production work, save progress with `python .harness/run.py checkpoint --task "ID and title" --done "verified result" --next "next action" --blocked "open decision or none"`. Skip writes during read-only tasks and skip checkpoints in Explore. At handoff run `python .harness/run.py resume` and compare the checkpoint with the actual branch, diff and evidence.
+At meaningful transitions during authorized production work, save progress with `node .harness/run.mjs checkpoint --task "ID and title" --done "verified result" --next "next action" --blocked "open decision or none"`. Skip writes during read-only tasks and skip checkpoints in Explore. At handoff run `node .harness/run.mjs resume` and compare the checkpoint with the actual branch, diff and evidence.
