@@ -3,7 +3,7 @@ name: web-resume
 description: Resume work after a session change or handoff between Claude and Codex.
 ---
 
-Follow `.harness/WORKFLOW.md`. Select context for `web-resume` and the affected paths as described there.
+Follow `.harness/WORKFLOW.md`.
 
 Run `node .harness/run.mjs resume`. Read the checkpoint's ticket with `ticket show ID`, its Markdown plan, latest related devlog entry and relevant diff. Compare branch, uncommitted files and current evidence with the checkpoint. Resolve contradictions using the working tree and explicit user decisions. Do not assume approval from an old plan.
 
