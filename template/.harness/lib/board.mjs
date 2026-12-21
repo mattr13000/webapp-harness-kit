@@ -68,7 +68,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .notes { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--line); }
 .notes p { margin: 2px 0; }
 .plan h2 { font-size: 15px; margin: 16px 0 6px; } .plan h3 { font-size: 14px; margin: 12px 0 4px; }
-.plan ul { padding-left: 20px; margin: 4px 0; } .plan p { margin: 6px 0; }
+.plan ul { padding-left: 20px; margin: 4px 0; } .plan li.box { list-style: none; margin-left: -18px; } .plan p { margin: 6px 0; }
 .plan code { background: rgb(127 127 127 / .15); padding: 0 4px; border-radius: 3px; }
 </style>
 </head>
@@ -99,12 +99,15 @@ function render(markdown) {
       flush();
       const level = Math.min(heading[1].length + 1, 3);
       html.push('<h' + level + '>' + inline(heading[2]) + '</h' + level + '>');
-    } else if (bullet && /^[^:]+:$/.test(bullet[1].trim())) {
-      continue; // An unfilled template field such as "- Scope:".
+    } else if (bullet && (/^[^:]+:$/.test(bullet[1].trim()) || /^\\[[ xX]\\]$/.test(bullet[1].trim()))) {
+      continue; // An unfilled template field such as "- Scope:" or an empty checklist box.
     } else if (bullet) {
       if (paragraph.length) flush();
       if (!list) { html.push('<ul>'); list = true; }
-      html.push('<li>' + inline(bullet[1]) + '</li>');
+      const box = bullet[1].match(/^\\[([ xX])\\]\\s*(.*)$/);
+      html.push(box
+        ? '<li class="box">' + (box[1] === ' ' ? '&#9744; ' : '&#9745; ') + inline(box[2]) + '</li>'
+        : '<li>' + inline(bullet[1]) + '</li>');
     } else if (line.trim()) {
       if (list) { html.push('</ul>'); list = false; }
       paragraph.push(line.trim());

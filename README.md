@@ -99,7 +99,7 @@ node .harness/run.mjs tickets board --open
 node .harness/run.mjs tickets export ../tickets-backup.md
 ~~~
 
-Each ticket has two files. `APP-12.md` is the plan: user view, `## Open decisions`, `Depends on:` line, `## Affected files` list and technical brief. Agents edit it freely. `APP-12.json` is the state: status, holder, dates and history. Only the commands change it. Statuses are `todo`, `in-progress`, `blocked`, `verified`, `done` and `dropped`. `blocked` needs a reason, `verified` needs evidence, `done` needs the user's acceptance and `dropped` needs acceptance, a reason and a reopening condition.
+Each ticket has two files. `APP-12.md` is the plan: user view, `## Acceptance checklist`, `## Open decisions`, `Depends on:` line, `## Affected files` list and technical brief. Agents edit it freely. `APP-12.json` is the state: status, holder, dates and history. Only the commands change it. Statuses are `todo`, `in-progress`, `blocked`, `verified`, `done` and `dropped`. `blocked` needs a reason, `verified` needs evidence and every acceptance box ticked with its own evidence, `done` needs the user's acceptance and `dropped` needs acceptance, a reason and a reopening condition.
 
 One worktree holds a ticket at a time. Starting it elsewhere is refused unless `--take-over` is used with user approval. Resume flags tickets held by a removed worktree. `tickets --parallel` lists startable tickets, what the others wait for and planned files shared with other work.
 

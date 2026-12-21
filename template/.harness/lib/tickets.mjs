@@ -108,7 +108,12 @@ Depends on: ${dependsOn.join(', ') || 'none'}
 - Scope:
 - Exclusions:
 - Impact:
-- Acceptance examples:
+
+## Acceptance checklist
+
+One box per requirement, from the user's point of view. Tick a box only once its evidence exists, and name it: \`- [x] Rejects an empty title. Evidence: tests/form.test.mjs\`. The \`verified\` status needs every box ticked.
+
+- [ ]
 
 ## Open decisions
 
@@ -138,11 +143,42 @@ function scopesOverlap(first, second) {
     second.startsWith(`${first}/`) || first.startsWith(`${second}/`);
 }
 
+// The body of a "## Heading" section up to the next heading, or null when the plan has no such section.
+function sectionText(text, heading) {
+  return text.match(new RegExp(`^## ${heading}[ \\t]*\\r?\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm'))?.[1] ?? null;
+}
+
+// The boxes of the Acceptance checklist section, or null when the plan has no such section.
+export function readChecklist(text) {
+  const section = sectionText(text, 'Acceptance checklist');
+  if (section === null) return null;
+  return section.split(/\r?\n/)
+    .map((line) => line.match(/^\s*[-*]\s+\[([ xX])\](.*)$/))
+    .filter(Boolean)
+    .map(([, mark, item]) => ({ checked: mark !== ' ', text: item.trim() }));
+}
+
+// A ticket becomes verified only when every requirement of its checklist is ticked and names its evidence.
+function checklistProblem(id, markdown, text) {
+  const boxes = readChecklist(text);
+  if (!boxes?.length) {
+    return `${id} has no acceptance checklist. Add a "## Acceptance checklist" section with one "- [ ] requirement" line per requirement to ${markdown}.`;
+  }
+  const open = boxes.filter(({ checked, text: item }) => !checked || !item);
+  const unproven = boxes.filter(({ checked, text: item }) => checked && item && !/\bEvidence:\s*\S/i.test(item));
+  if (!open.length && !unproven.length) return null;
+  return [
+    `${id} cannot be verified yet. Update the acceptance checklist in ${markdown}.`,
+    ...open.map(({ text: item }) => `  Unchecked: ${item || '(empty box)'}`),
+    ...unproven.map(({ text: item }) => `  No evidence: ${item}. Write it as "- [x] Requirement. Evidence: ..."`),
+  ].join('\n');
+}
+
 // Planning data read from the Markdown file: the Depends on line and the Affected files list.
 export function readPlan(text, prefix) {
   const dependsLine = text.match(/^Depends on:(.*)$/m)?.[1] ?? '';
   const dependsOn = [...new Set(dependsLine.toUpperCase().match(new RegExp(`\\b${prefix}-[1-9][0-9]*\\b`, 'g')) ?? [])];
-  const section = text.match(/^## Affected files[ \t]*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? '';
+  const section = sectionText(text, 'Affected files') ?? '';
   const affectedFiles = section.split(/\r?\n/)
     .filter((line) => /^\s*[-*]\s+\S/.test(line))
     .map((line) => line.replace(/^\s*[-*]\s+/, '').replace(/`/g, '').trim().split(/\s/)[0]);
@@ -265,6 +301,11 @@ export function setTicketStatus(config, value, status, notes = {}) {
   const directory = ticketsDirectory();
   return withLock(directory, id, () => {
     const state = readState(directory, id);
+    if (status === 'verified') {
+      const { markdown, text } = loadTicket(directory, id, ticketPrefix(config));
+      const problem = checklistProblem(id, markdown, text);
+      if (problem) throw new Error(problem);
+    }
     const now = new Date().toISOString();
     const from = state.status;
     const recordedNotes = Object.fromEntries(Object.entries(notes).filter(([, text]) => text?.trim()));
@@ -303,7 +344,8 @@ export function releaseTicket(config, value) {
 
 export function showTicket(config, value) {
   const id = normalizeId(config, value);
-  const { state, markdown, plan } = loadTicket(ticketsDirectory(), id, ticketPrefix(config));
+  const { state, markdown, text, plan } = loadTicket(ticketsDirectory(), id, ticketPrefix(config));
+  const boxes = readChecklist(text);
   const last = state.history.at(-1);
   const lastNotes = Object.entries(last)
     .filter(([key]) => !['time', 'from', 'to', 'worktree', 'branch'].includes(key))
@@ -314,6 +356,7 @@ export function showTicket(config, value) {
     `Held by: ${state.holder ? describeHolder(state.holder) : 'nobody'}`,
     `Depends on: ${plan.dependsOn.join(', ') || 'none'}`,
     `Affected files: ${plan.affectedFiles.join(', ') || 'not listed yet'}`,
+    `Acceptance: ${boxes ? `${boxes.filter(({ checked }) => checked).length} of ${boxes.length} boxes ticked` : 'no checklist'}`,
     `Last change: ${last.time} ${last.from ?? 'new'} -> ${last.to}${lastNotes.length ? ` (${lastNotes.join('; ')})` : ''}`,
     `Plan: ${markdown}`,
   ].join('\n');
