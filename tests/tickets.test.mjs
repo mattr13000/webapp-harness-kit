@@ -45,6 +45,7 @@ test('a ticket created in one worktree is visible from another and stays out of 
   assert.match(run(['ticket', 'new', 'Search', 'by', 'name']), /Created APP-1\. Write its plan in .*APP-1\.md/);
   assert.equal(JSON.parse(read(ticketFile('APP-1', 'json'))).status, 'todo');
   assert.match(read(ticketFile('APP-1', 'md')), /^# APP-1 Search by name\n\nDepends on: none\n/);
+  assert.match(read(ticketFile('APP-1', 'md')), /^## Open decisions\n\nProduct choices the user has not settled\./m);
   assert.match(runIn(worktree)(['tickets']), /APP-1\s+todo\s+Search by name/);
   assert.equal(git(root, 'status', '--porcelain', '-uall'), '');
   run(['ticket', 'new', 'Filters', '--depends-on', 'app-1']);

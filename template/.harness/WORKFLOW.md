@@ -41,7 +41,7 @@ Read `.harness/project.json` for stack, checks and any configured guide. Use `.h
 
 ## Report and resume
 
-Keep routine bookkeeping quiet. Report changed behavior, verification, skipped checks and risks. Distinguish technical readiness from user acceptance. Preserve open decisions.
+Keep routine bookkeeping quiet. Report changed behavior, verification, skipped checks and risks. Distinguish technical readiness from user acceptance. Record open product choices under the ticket's `## Open decisions` and ask about those that block the work. In the final report, list the product choices you made without the user and the option you took, so the user can confirm or change them.
 
 Track production work in local tickets with `node .harness/run.mjs ticket ...`. They are shared by every worktree of the repository and stay out of Git. After the user approves a plan, create one ticket per testable outcome with `ticket new`, then fill the user view in the printed Markdown file. Prepare the technical brief when the ticket is selected, keeping its `Depends on:` line and `## Affected files` list current. Run `ticket start ID` before working on it. Never edit the ticket JSON by hand. Set `verified` with evidence when checks pass. Set `done` or `dropped` only after the user accepts, and record their words with `--accepted`. Use `--take-over` and `ticket release` only with user approval. Before proposing parallel work, run `tickets --parallel`.
 

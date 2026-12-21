@@ -110,6 +110,10 @@ Depends on: ${dependsOn.join(', ') || 'none'}
 - Impact:
 - Acceptance examples:
 
+## Open decisions
+
+Product choices the user has not settled. For each, note the options, the one you recommend and, once given, the user's answer.
+
 ## Technical brief
 
 Prepare this part when the ticket is selected. Keep the "Depends on:" line and the "Affected files" list in their current form: the ticket commands read them.
