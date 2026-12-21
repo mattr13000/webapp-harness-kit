@@ -113,6 +113,17 @@ Every ticket change, check, checkpoint, commit check and refused commit is appen
 
 The ticket system deliberately stays small. It has no search, editing interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 
+## Release
+
+Releases follow the [web-release](skills/web-release/SKILL.md) procedure, ported from a game project: a `chore: release vX.Y.Z` commit on `dev`, `main` fast-forwarded to it and an annotated tag, with a stop at every failed condition and an approved changelog before any version change. Project-specific parts live in `production/release.md`: version source, changelog file, release checks, delivery channel and rollback. Fill it in with the user before the first release.
+
+```sh
+node .harness/run.mjs release
+node .harness/run.mjs release --version 1.0.0
+```
+
+The command is read-only: it never fetches, commits, tags or pushes. It refuses with every stop condition it finds (not on `dev`, uncommitted work, `dev` behind its upstream, `main` holding commits not on `dev`, nothing since the last tag, existing tag). Otherwise it proposes the next version from the conventional commits since the last `vX.Y.Z` tag: a `feat` bumps the middle digit, anything else the last one. It never proposes 1.0.0 or a new major, and flags breaking changes for the user to decide. It lists the commits, the devlog entries to rewrite into the changelog, shipped tickets and those still awaiting acceptance, and warns when `package.json` disagrees with the last tag.
+
 ## Enable Git hooks
 
 Hooks are optional and need user approval. From the project root, with Git initialized:

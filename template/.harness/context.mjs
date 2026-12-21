@@ -80,10 +80,11 @@ function* contextPaths({ skill, paths, client, areas }) {
     }
   }
   yield path.join(ROOT, CLIENT_FOLDERS[client], 'skills', skill, 'SKILL.md');
-  if (skill === 'web-resume') {
-    const checkpoint = path.join(ROOT, '.harness/local/checkpoint.md');
-    if (fs.existsSync(checkpoint)) {
-      yield checkpoint;
+  const skillFiles = { 'web-resume': '.harness/local/checkpoint.md', 'web-release': 'production/release.md' };
+  if (Object.hasOwn(skillFiles, skill)) {
+    const file = path.join(ROOT, skillFiles[skill]);
+    if (fs.existsSync(file)) {
+      yield file;
     }
   }
 }
