@@ -14,7 +14,7 @@ Prefer clear names even when long. Use verbs for actions, assertions for boolean
 
 Write the main function as an outline of meaningful steps. Keep related private functions together. Avoid numbered fragments, vague wrappers and speculative abstractions. Use one statement per line and follow the project's formatter.
 
-Review long functions, nesting and complex branches together. Starting review signals from the game kit are 50 function lines excluding blanks and comments, four parameters, depth three and cyclomatic complexity ten. Use the project's configured checks. Avoid splitting files to satisfy a line count.
+Review long functions, nesting and complex branches together. Starting review signals are 50 function lines excluding blanks and comments, four parameters, depth three and cyclomatic complexity ten. Use the project's configured checks. Avoid splitting files to satisfy a line count.
 
 ## Settings and dependencies
 

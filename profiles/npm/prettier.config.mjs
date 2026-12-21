@@ -1,4 +1,4 @@
-// Code formatting, with the settings of the game kit. The harness lint check passes changed files only.
+// Code formatting settings. The harness lint check passes changed files only.
 // endOfLine 'auto' keeps each file's line endings, so a Windows checkout with core.autocrlf passes.
 /** @type {import("prettier").Config} */
 export default {

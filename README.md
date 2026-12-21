@@ -1,12 +1,12 @@
 # Mattr Web Harness
 
-**Local trial available.** To try the kit in an app, follow [INSTALL.md](INSTALL.md). To continue developing the kit in a fresh session, read [HANDOFF.md](HANDOFF.md).
+To try the kit in an app, follow [INSTALL.md](INSTALL.md). The [roadmap](ROADMAP.md) lists what comes next.
 
 Claude and Codex can each lead work on the same web app. Both use the [shared agreement](template/.harness/WORKFLOW.md), project settings and ten skills. Run one writer per checkout.
 
-The local kit requires Node.js 22 or later. Git is used for project status and staged devlog checks. No server, Notion account or npm package is required. The scripts use only Node.js built-in modules.
+The local kit requires Node.js 22 or later. Git is used for project status and staged devlog checks. No server or npm package is required. The scripts use only Node.js built-in modules.
 
-Node.js scripts handle installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. Optional Git hooks check commit messages and protect `main` once enabled. Nothing else is enforced automatically. Test first in one checkout with one writer. See the [local review](ROADMAP.md#local-review) before relying on test results or Git checks.
+Node.js scripts handle installation, context paths, prototype folders, configured checks and manual checkpoints. The assistant follows written procedures for planning, code review, approvals and releases. Optional Git hooks check commit messages and protect `main` once enabled. Nothing else is enforced automatically. Test first in one checkout with one writer. See the [known limitations](ROADMAP.md#known-limitations) before relying on test results or Git checks.
 
 ## Before installation
 
@@ -89,7 +89,7 @@ Configure checks as argument arrays in `.harness/project.json`, for example `["n
 
 A check can also be a list of argument arrays, run in order. `{changed}` becomes the files changed in this checkout: committed since the branch left `dev`, staged, unstaged and untracked, without the harness folders. `{changed:.ts,.css}` keeps those extensions. A command whose `{changed}` is empty is skipped. A passing check prints one line. A failing one prints the end of its output and keeps the full output in `.harness/local/checks/NAME.log`. A run that reports zero tests (`Ran 0 tests`, `tests 0`, `no tests ran`, `No test files found`, `No tests found`) fails.
 
-The `npm` profile adds `.oxlintrc.json` and `prettier.config.mjs` with the game kit settings and a `lint` check on changed files: the dependency-free [style](template/.harness/lint/style.mjs) and [color](template/.harness/lint/colors.mjs) scripts, then oxlint and prettier through `npx --no-install`. The project needs `oxlint` and `prettier` as dev dependencies, installed only with the user's approval. `lint-all` scans `src`. The `lint` settings in `.harness/project.json` set the scanned files (`files`, default `src/**`), the design token files allowed to hold color literals (`tokens`), `max_line_length` and `tab_width`.
+The `npm` profile adds `.oxlintrc.json` and `prettier.config.mjs` with the kit settings and a `lint` check on changed files: the dependency-free [style](template/.harness/lint/style.mjs) and [color](template/.harness/lint/colors.mjs) scripts, then oxlint and prettier through `npx --no-install`. The project needs `oxlint` and `prettier` as dev dependencies, installed only with the user's approval. `lint-all` scans `src`. The `lint` settings in `.harness/project.json` set the scanned files (`files`, default `src/**`), the design token files allowed to hold color literals (`tokens`), `max_line_length` and `tab_width`.
 
 ~~~sh
 node .harness/run.mjs checkpoint --task "APP-7 Search" --done "API tested" --next "Check empty results"
@@ -178,7 +178,5 @@ The command refuses to replace another `core.hooksPath`, such as Husky, or exist
 Run `npm test` (or `node --test "tests/*.test.mjs"`) from the kit root. Edit each [skill](skills/) once. The installer copies it into both client trees.
 
 The kit tracks its own work with its local tickets. The installer refuses to install into the kit, so [harness.mjs](harness.mjs) runs the template commands on the kit repository with its own [settings](.harness/project.json): `node harness.mjs tickets`, `node harness.mjs tickets board --open`, `node harness.mjs check`. It sets `HARNESS_ROOT`, which the commands read once and remove so checks never inherit it.
-
-Keep local trial projects, such as clones compared with and without the kit, in `trials/`. Git ignores the folder, and the installer accepts a project folder under it although it is inside the kit. Clone with `git clone` and remove the `origin` remote so nothing is pushed back to the source.
 
 Adapted from [gamedev-harness-kit](https://github.com/mattr13000/gamedev-harness-kit) at dde67d3. [MIT license](LICENSE).

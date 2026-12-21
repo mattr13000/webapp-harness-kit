@@ -1,4 +1,4 @@
-// Color literals belong in the design token files (lint.tokens in .harness/project.json), ported from the game kit.
+// Color literals belong in the design token files (lint.tokens in .harness/project.json).
 // Flags hex colors and color functions in JavaScript, TypeScript and CSS files in scope (lint.files).
 // In CSS only declaration values count, so an id selector such as #fade is not a color.
 // A line with `color-literal-ok -- <reason>` in a comment is skipped.

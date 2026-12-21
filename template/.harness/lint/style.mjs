@@ -1,4 +1,4 @@
-// Function style checks that oxlint has no rule for, ported from the game kit:
+// Function style checks that oxlint has no rule for:
 //   - one statement per line, and an `if` with an `else` uses braces;
 //   - no function name that labels a piece instead of naming what it does (buildPart2, handleThing);
 //   - no line longer than the limit (lint.max_line_length, 120 by default; a tab counts lint.tab_width, 4).
