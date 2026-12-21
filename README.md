@@ -129,6 +129,8 @@ Run `npm test` (or `node --test "tests/*.test.mjs"`) from the kit root. Edit eac
 
 The kit tracks its own work with its local tickets. The installer refuses to install into the kit, so [harness.mjs](harness.mjs) runs the template commands on the kit repository with its own [settings](.harness/project.json): `node harness.mjs tickets`, `node harness.mjs tickets board --open`, `node harness.mjs check`. It sets `HARNESS_ROOT`, which the commands read once and remove so checks never inherit it.
 
+Keep local trial projects, such as clones compared with and without the kit, in `trials/`. Git ignores the folder, and the installer accepts a project folder under it although it is inside the kit. Clone with `git clone` and remove the `origin` remote so nothing is pushed back to the source.
+
 For the optional [DLP Deck pilot](examples/dlp-deck.md), use a trusted checkout and its existing environment. In PowerShell:
 
 ~~~powershell
