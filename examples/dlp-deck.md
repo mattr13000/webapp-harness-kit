@@ -18,4 +18,4 @@ Use the project's virtual environment. The unit suite includes local HTTP downlo
 
 ## Example ticket • DLP-1 (illustrative only)
 
-Keep the queue active while recovery is running. During retrying and updating, the same URL and mode cannot start twice, cancellation stays available and the last-tab interruption remains recoverable. Verify both backend busy() and the card state. Never create this example in the real backlog automatically.
+Keep the queue active while recovery is running. During retrying and updating, the same URL and mode cannot start twice, cancellation stays available and the last-tab interruption remains recoverable. Verify both backend busy() and the card state. Never create this example as a real ticket automatically.

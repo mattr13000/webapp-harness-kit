@@ -29,7 +29,7 @@ node install.mjs "../my-app" --profile generic --apply
 node install.mjs "../my-app" --profile generic --verify
 ~~~
 
-Verification checks every expected file, allowing LF and CRLF line endings. Extra files are ignored. It reports missing files and conflicts without repairing them. A repeated apply on a matching installation creates zero files. Later edits to project settings, backlog, devlog or instructions can cause expected differences. Review them before taking any action. This command does not test the app or upgrade the kit.
+Verification checks every expected file, allowing LF and CRLF line endings. Extra files are ignored. It reports missing files and conflicts without repairing them. A repeated apply on a matching installation creates zero files. Later edits to project settings, devlog or instructions can cause expected differences. Tickets live in Git and are never checked. Review them before taking any action. This command does not test the app or upgrade the kit.
 
 ## 3. Check both local routes
 
