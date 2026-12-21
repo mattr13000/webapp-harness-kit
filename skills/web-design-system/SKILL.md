@@ -3,7 +3,7 @@ name: web-design-system
 description: Define or extend UI tokens, reusable components and accessible interaction states in a web app.
 ---
 
-Follow `.harness/WORKFLOW.md`. Select context for `web-design-system` and the affected paths as described there.
+Follow `.harness/WORKFLOW.md`.
 
 Review supplied mockups before coding. Flag missing states, feasibility issues and accessibility risks. Ask about material changes. Route disposable experiments to web-explore.
 
