@@ -85,7 +85,7 @@ On 2026-12-21 the kit was ready for local evaluation in a single checkout. The f
 
 - **MWH-7.** Version 0 on 2026-12-21: tickets and the event log live in the Git common directory and are shared by every worktree. One worktree holds a ticket at a time. Resume flags removed worktrees. Checkpoints are per checkout. Not yet covered: a GitHub Issues sync between machines, checkpoint history and comparison of uncommitted changes. Untested with a live Claude and Codex handoff.
 - **MWH-10.** Fixed on 2026-12-21: a check whose output reports zero tests now fails (unittest, node --test, pytest, vitest, jest). Other runners that print a different message are not detected. An unconfigured generic profile fails explicitly.
-- **MWH-11.** Fixed on 2026-12-21: the staged devlog entry heading must start with the exact ticket ID. A regression test covers an APP-1 entry that mentions APP-2. The check still verifies structure only.
+- **MWH-11.** Fixed on 2026-12-21: the staged devlog entry heading must start with the exact ticket ID. A regression test covers an APP-1 entry that mentions APP-2. The check still verifies structure only. Added the same day: a read-only `release` proposal and the web-release procedure ported from GreedOrbit, rehearsed in a fixture (regular merge, fast-forward of main, tag, stop conditions). Push and merge into main stay written rules: no hook can tell whether the user approved them.
 
 ### Maintainer notes
 
