@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 
-import { openFile, writeBoard } from './lib/board.mjs';
+import { openFile, refreshBoard, writeBoard } from './lib/board.mjs';
 import { CHECKPOINT, checkpointDrift, readCheckpoint, saveCheckpoint } from './lib/checkpoint.mjs';
 import { runChecks } from './lib/checks.mjs';
 import { listDecisions, recordAnswers, saveQuestions, showDecision, writeForm } from './lib/decisions.mjs';
@@ -27,7 +27,7 @@ Work and handoff:
 
 Tickets (shared by every worktree of the repository):
   tickets [--all] [--parallel]    List open tickets, or startable ones, overlapping files and worker batches
-  tickets board [--open]          Write a static HTML board to .harness/local/tickets.html
+  tickets board [--open]          Write the HTML board, .harness/local/tickets.html (other ticket commands refresh it too)
   tickets export FILE             Write every ticket to one Markdown file
   ticket new TITLE [--depends-on ID ...]
   ticket start ID [--take-over]   Hold a ticket in this worktree (take over only with user approval)
@@ -70,6 +70,13 @@ function expectPositionals(positionals, count, label) {
   }
 }
 
+function printBoard(config) {
+  const line = refreshBoard(config);
+  if (line) {
+    console.log(line);
+  }
+}
+
 function resume(config) {
   const stack = Array.isArray(config.stack) && config.stack.length ? config.stack.join(', ') : 'no stack listed';
   console.log(`${config.name ?? 'Unnamed project'} (${stack}) Checks: ${Object.keys(config.checks ?? {}).join(', ') || 'none'}`);
@@ -82,6 +89,7 @@ function resume(config) {
   }
   handoffSummary(config).forEach((line) => console.log(line));
   if (isInsideGit()) {
+    printBoard(config);
     console.log(git(['status', '--short', '--branch']));
   }
   logEvent('session.resumed');
@@ -124,6 +132,9 @@ function ticketCommand(config, [action, ...rest]) {
   } else {
     throw new Error(`Unknown ticket action: ${action ?? 'none'}\n\n${USAGE}`);
   }
+  if (['new', 'start', 'status', 'release'].includes(action)) {
+    printBoard(config);
+  }
 }
 
 function ticketsCommand(config, rest) {
@@ -146,6 +157,7 @@ function ticketsCommand(config, rest) {
     throw new Error(`Unknown tickets action: ${positionals[0]}\n\n${USAGE}`);
   } else {
     console.log(values.parallel ? formatParallelPlan(parallelPlan(config)) : listTickets(config, { all: values.all }));
+    printBoard(config);
   }
 }
 
