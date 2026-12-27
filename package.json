@@ -1,6 +1,6 @@
 {
   "name": "mattr-web-harness",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Local harness for web app work with Claude Code and Codex.",
   "license": "MIT",
