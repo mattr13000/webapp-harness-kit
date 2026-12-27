@@ -137,7 +137,7 @@ test('status changes require their notes and keep a history', (t) => {
   const history = JSON.parse(read(ticketFile('APP-1', 'json'))).history.map((entry) => entry.to);
   assert.deepEqual(history, ['todo', 'in-progress', 'blocked', 'verified', 'done']);
   assert.match(run(['ticket', 'show', 'APP-1']), /Status: done\n.*\n.*\n.*\nAcceptance: 1 of 1 boxes ticked\nLast change: .* verified -> done \(accepted: User tried it in chat\)/);
-  assert.equal(run(['tickets']).trim(), 'No open tickets.');
+  assert.match(run(['tickets']).trim(), /^No open tickets\.$/m);
   assert.match(run(['tickets', '--all']), /APP-1\s+done[\s\S]*APP-2\s+dropped/);
 });
 
@@ -262,6 +262,28 @@ test('the board embeds every ticket safely in one static page outside Git', (t) 
   assert.doesNotMatch(page, /https?:\/\//);
   assert.equal(git(root, 'status', '--porcelain', '-uall'), '');
   assert.match(run(['tickets', 'board', 'extra'], { ok: false }), /board with no other argument/);
+});
+
+test('ticket commands refresh the board and survive one that cannot be written', (t) => {
+  const { root, run, runIn } = repository(t);
+  const boardOf = (folder) => path.join(folder, '.harness/local/tickets.html');
+  const statuses = (folder) => JSON.parse(read(boardOf(folder)).match(/id="data">(.*)<\/script>/)[1]).map(({ status }) => status);
+  assert.doesNotMatch(run(['tickets']), /Board:/);
+  assert.match(run(['ticket', 'new', 'Search']), /Board: .*tickets\.html/);
+  assert.deepEqual(statuses(root), ['todo']);
+  run(['ticket', 'status', 'APP-1', 'blocked', '--reason', 'waiting']);
+  assert.deepEqual(statuses(root), ['blocked']);
+  const worktree = addWorktree(t, root, 'feat/search');
+  runIn(worktree)(['ticket', 'new', 'Filters']);
+  assert.deepEqual(statuses(worktree), ['blocked', 'todo']);
+  for (const args of [['tickets'], ['resume']]) {
+    fs.rmSync(boardOf(root));
+    assert.match(run(args), /Board: .*tickets\.html/);
+    assert.deepEqual(statuses(root), ['blocked', 'todo']);
+  }
+  fs.rmSync(boardOf(root));
+  fs.mkdirSync(path.join(boardOf(root), 'in-the-way'), { recursive: true });
+  assert.match(run(['ticket', 'new', 'Export']), /Created APP-3[^]*Warning: ticket board not refreshed/);
 });
 
 test('HARNESS_ROOT points the commands at another project and is not passed on to checks', (t) => {

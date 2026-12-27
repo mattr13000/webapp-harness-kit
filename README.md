@@ -118,7 +118,7 @@ One worktree holds a ticket at a time. Starting it elsewhere is refused unless `
 
 Every ticket change, check, checkpoint, commit check and refused commit is appended to `.git/harness/events.jsonl` with its time, worktree and branch. No model is called. These events are the base for later local metrics.
 
-`tickets board` writes a static page to `.harness/local/tickets.html`: one column per status, and the full ticket with its status notes in a dialog when a card is clicked. The page embeds its data and needs no server or network. Run the command again to refresh it. `--open` opens it in the default browser.
+`tickets board` writes a static page to `.harness/local/tickets.html`: one column per status, and the full ticket with its status notes in a dialog when a card is clicked. The page embeds its data and needs no server or network. Creating, starting, releasing or listing tickets, changing a status and `resume` rewrite it and print its path, so reload the page to see changes. Agents link it when tickets come up in a conversation. `--open` opens it in the default browser.
 
 The ticket system deliberately stays small. It has no search, editing interface, notifications, attachments or sync between machines. Use `tickets export` before changing machines. A GitHub Issues sync is planned as an optional addition.
 

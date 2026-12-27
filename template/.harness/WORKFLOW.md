@@ -44,4 +44,6 @@ Keep routine bookkeeping quiet. Report changed behavior, what passed, failed, wa
 
 Track production work in local tickets with `node .harness/run.mjs ticket ...`. They are shared by every worktree of the repository and stay out of Git. Never edit the ticket JSON by hand. Set `done` or `dropped` only after the user accepts, and record their words with `--accepted`. Use `--take-over` and `ticket release` only with user approval.
 
+When tickets first come up in a conversation, and again after creating or changing tickets, run `node .harness/run.mjs tickets board` and give the user a clickable link to the file, by absolute path. Link it once per message at most. Delegated workers skip this.
+
 At meaningful transitions during authorized production work, save progress with `node .harness/run.mjs checkpoint --task "ID and title" --done "verified result" --next "next action" --blocked "open decision or none"`. Skip writes during read-only tasks and skip checkpoints in Explore. At handoff follow web-resume.

@@ -1,5 +1,5 @@
 // Static HTML board of the tickets: one column per status, a card per ticket, the full plan in a dialog.
-// The page embeds its data and needs no server or network. Regenerate it to refresh.
+// The page embeds its data and needs no server or network. Ticket commands rewrite it. Reload the page to see changes.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,7 +73,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 </style>
 </head>
 <body>
-<header><h1>${title}</h1><span class="muted">Generated ${escapeHtml(generated.toLocaleString('en-GB'))}. Rerun "tickets board" to refresh.</span></header>
+<header><h1>${title}</h1><span class="muted">Generated ${escapeHtml(generated.toLocaleString('en-GB'))}. Run "tickets" and reload the page to refresh.</span></header>
 <main class="board" id="board"></main>
 <dialog id="dialog"><div class="sheet" id="sheet"></div></dialog>
 <script type="application/json" id="data">${json}</script>
@@ -157,12 +157,27 @@ if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
 `;
 }
 
-export function writeBoard(config) {
+function saveBoard(config) {
   const tickets = loadAll(config);
   fs.mkdirSync(LOCAL, { recursive: true });
   writeFileAtomic(BOARD, boardHtml(config, tickets));
-  logEvent('tickets.board', { count: tickets.length });
   return { file: BOARD, count: tickets.length };
+}
+
+export function writeBoard(config) {
+  const board = saveBoard(config);
+  logEvent('tickets.board', { count: board.count });
+  return board;
+}
+
+// Refresh the board after another ticket command. The board is a convenience, so a failure is only a warning.
+export function refreshBoard(config) {
+  try {
+    const { file, count } = saveBoard(config);
+    return count ? `Board: ${file}` : null;
+  } catch (error) {
+    return `Warning: ticket board not refreshed: ${error.message}`;
+  }
 }
 
 // Open a file with the system's default application, without waiting for it.
